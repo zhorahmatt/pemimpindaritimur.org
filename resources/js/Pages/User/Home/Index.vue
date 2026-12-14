@@ -224,7 +224,7 @@
         <section v-if="partners.length" class="pdt-section pdt-section--flush-top" aria-label="Mitra">
             <div class="pdt-wrap">
                 <div class="pdt-partners" data-reveal>
-                    <p>Dipercaya oleh mereka yang menyebar cahaya harapan.</p>
+                    <p>Bersama menyebar cahaya harapan.</p>
                     <ul>
                         <li v-for="partner in partners" :key="partner.id">
                             <a :href="partner.link" target="_blank" rel="noopener">

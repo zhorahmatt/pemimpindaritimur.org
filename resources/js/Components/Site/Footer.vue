@@ -47,7 +47,7 @@
                 <p>© {{ year }} {{ profile.name }}. Hak cipta dilindungi.</p>
                 <p class="pdt-footer__tags">
                     <span>#PemimpinDariTimur</span>
-                    <span>#DariTimurBeriDampak</span>
+                    <span>#DariTimurUntukIndonesia</span>
                 </p>
             </div>
         </div>

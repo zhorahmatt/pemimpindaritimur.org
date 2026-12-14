@@ -61,7 +61,7 @@
                     <p class="fw-semibold text-white opacity-75 fs-4 mb-0 text-uppercase"
                         style="letter-spacing: 0.08em;">#PemimpinDariTimur</p>
                     <p class="fw-semibold text-white opacity-75 fs-4 mb-0 text-uppercase"
-                        style="letter-spacing: 0.08em;">#DariTimurBeriDampak</p>
+                        style="letter-spacing: 0.08em;">#DariTimurUntukIndonesia</p>
                 </div>
             </div>
         </div>
