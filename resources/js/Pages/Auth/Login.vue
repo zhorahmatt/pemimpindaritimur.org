@@ -1,97 +1,94 @@
 <template>
-
     <Head>
         <title>Administrator - GLP INDTIM</title>
     </Head>
 
-    <form @submit.prevent="submit" class="form w-100" id="kt_sign_in_form">
-        <div class="text-center mb-11">
-            <h1 class="text-dark fs-2hx fw-bolder mb-4">Hello Admin 👋</h1>
-            <div class="text-gray-600 fw-semibold fs-4">Masuk untuk mengelola halaman GLP INDTIM</div>
-        </div>
-        <div class="fv-row mb-4">
-            <input type="email" placeholder="Alamat Email" name="email" autocomplete="off" v-model="form.email"
-                class="form-control fs-5" :class="{ 'is-invalid': errors.email }" />
-            <div v-if="errors.email" class="text-danger mt-2">
-                {{ errors . email }}
+    <AuthLayout :profile="profile">
+        <h1 class="pdt-auth__title" data-enter><span class="pdt-thin">Halo,</span> Admin</h1>
+        <p class="pdt-auth__lede" data-enter>Masuk untuk mengelola halaman GLP INDTIM</p>
+
+        <form class="pdt-form" data-enter @submit.prevent="submit">
+            <div class="pdt-field" :class="{ 'is-invalid': errors.email }">
+                <label for="login-email">Alamat Email</label>
+                <div class="pdt-field__box">
+                    <div class="pdt-field__control">
+                        <input id="login-email" v-model="form.email" type="email" name="email"
+                            autocomplete="username" autocapitalize="none" spellcheck="false"
+                            :aria-invalid="errors.email ? 'true' : undefined"
+                            :aria-describedby="errors.email ? 'login-email-error' : undefined" />
+                    </div>
+                </div>
+                <p v-if="errors.email" id="login-email-error" class="pdt-field__error" role="alert">
+                    {{ errors.email }}
+                </p>
             </div>
-        </div>
-        <div class="fv-row mb-7">
-            <input type="password" placeholder="Kata Sandi" name="password" autocomplete="off" v-model="form.password"
-                class="form-control fs-5" :class="{ 'is-invalid': errors.password }" />
-            <div v-if="errors.password" class="text-danger mt-2">
-                {{ errors . password }}
+
+            <div class="pdt-field" :class="{ 'is-invalid': errors.password }">
+                <label for="login-password">Kata Sandi</label>
+                <div class="pdt-field__box">
+                    <div class="pdt-field__control">
+                        <input id="login-password" v-model="form.password" :type="showPassword ? 'text' : 'password'"
+                            name="password" autocomplete="current-password" autocapitalize="none" spellcheck="false"
+                            :aria-invalid="errors.password ? 'true' : undefined"
+                            :aria-describedby="errors.password ? 'login-password-error' : undefined" />
+                        <button type="button" class="pdt-field__toggle" :aria-pressed="showPassword"
+                            aria-label="Tampilkan kata sandi" @click="showPassword = !showPassword">
+                            <Icon :icon="showPassword ? iconEyeClosed : iconEye" aria-hidden="true" />
+                        </button>
+                    </div>
+                </div>
+                <p v-if="errors.password" id="login-password-error" class="pdt-field__error" role="alert">
+                    {{ errors.password }}
+                </p>
             </div>
-        </div>
-        <div class="d-grid mb-10">
-            <button type="submit" id="kt_sign_in_submit" class="btn btn-md btn-myprimary fs-5">
-                <span class="indicator-label">Masuk</span>
-                <span class="indicator-progress">Mohon tunggu...
-                    <span class="spinner-border spinner-border-sm align-middle ms-2"></span></span>
+
+            <button type="submit" class="pdt-btn pdt-btn--primary" :disabled="processing">
+                <template v-if="processing">Mohon tunggu...</template>
+                <template v-else>
+                    Masuk
+                    <Icon :icon="iconArrow" aria-hidden="true" />
+                </template>
             </button>
-        </div>
-    </form>
+        </form>
+    </AuthLayout>
 </template>
 
-<script>
-    import LayoutAuth from '../../Layouts/Auth.vue';
-    import {
-        Head,
-        Link,
-        router
-    } from '@inertiajs/vue3';
-    import {
-        reactive
-    } from 'vue';
+<script setup>
+import { reactive, ref } from 'vue';
+import { Head, router } from '@inertiajs/vue3';
+import { Icon } from '@iconify/vue';
+import iconArrow from '@iconify-icons/solar/arrow-right-linear';
+import iconEye from '@iconify-icons/solar/eye-linear';
+import iconEyeClosed from '@iconify-icons/solar/eye-closed-linear';
+import AuthLayout from '../../Layouts/Auth.vue';
 
-    export default {
-        layout: LayoutAuth,
+defineProps({
+    errors: { type: Object, default: () => ({}) },
+    profile: { type: Object, default: null },
+});
 
-        components: {
-            Head,
-            Link
+const form = reactive({
+    email: '',
+    password: '',
+});
+const processing = ref(false);
+const showPassword = ref(false);
+
+const submit = () => {
+    if (processing.value) return;
+    processing.value = true;
+
+    router.post('/login', {
+        email: form.email,
+        password: form.password,
+    }, {
+        // The admin area needs a full page load to start its own scripts.
+        onSuccess: () => {
+            window.location.reload();
         },
-
-        props: {
-            errors: Object,
-            session: Object
+        onFinish: () => {
+            processing.value = false;
         },
-
-        setup() {
-            const form = reactive({
-                email: '',
-                password: '',
-            });
-
-            const submit = () => {
-                const submitBtn = document.querySelector('#kt_sign_in_submit');
-                if (submitBtn) {
-                    submitBtn.setAttribute('data-kt-indicator', 'on');
-                    submitBtn.setAttribute('disabled', true);
-                }
-
-                router.post('/login', {
-                    email: form.email,
-                    password: form.password,
-                }, {
-                    onSuccess: () => {
-                        window.location.reload();
-                    },
-                    onFinish: () => {
-                        if (submitBtn) {
-                            submitBtn.removeAttribute('data-kt-indicator');
-                            submitBtn.removeAttribute('disabled');
-                        }
-                    }
-                });
-            }
-
-            return {
-                form,
-                submit,
-            };
-
-        }
-
-    }
+    });
+};
 </script>

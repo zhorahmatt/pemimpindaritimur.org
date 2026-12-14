@@ -2652,6 +2652,250 @@
     }
 }
 
+/* ---------- Sign-in page ---------- */
+
+.pdt-auth {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    min-height: 100svh;
+}
+
+.pdt-auth__main {
+    display: flex;
+    justify-content: center;
+    padding: clamp(24px, 3.4vw, 44px) var(--pdt-gutter);
+}
+
+/* Logo, form and footer link share one left edge. */
+.pdt-auth__col {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 40px;
+    width: 100%;
+    max-width: 420px;
+}
+
+.pdt-auth__body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: center;
+    width: 100%;
+}
+
+.pdt-auth__title {
+    font-size: clamp(34px, 3.3vw, 46px);
+    font-stretch: 122%;
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+}
+
+.pdt-auth__title .pdt-thin,
+.pdt-auth__tagline .pdt-thin {
+    font-weight: 250;
+}
+
+.pdt-auth__lede {
+    margin-top: 14px;
+    color: var(--pdt-ink-2);
+}
+
+.pdt-form {
+    display: grid;
+    gap: 20px;
+    margin-top: 36px;
+}
+
+.pdt-form .pdt-btn {
+    width: 100%;
+    margin-top: 8px;
+}
+
+.pdt-btn:disabled {
+    opacity: 0.7;
+    cursor: progress;
+}
+
+.pdt-field label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    font-stretch: 108%;
+    line-height: 1.3;
+}
+
+/* The outer box is the field's outline; clipping both layers keeps it on the chamfered corners too. */
+.pdt-field__box {
+    --pdt-cut: 12px;
+    padding: 1.5px;
+    background: var(--pdt-muted);
+    clip-path: var(--pdt-chamfer);
+    transition: background-color 0.2s var(--pdt-ease);
+}
+
+.pdt-field__control {
+    --pdt-cut: 11px;
+    display: flex;
+    align-items: center;
+    background: #fff;
+    clip-path: var(--pdt-chamfer);
+}
+
+.pdt-field__box:focus-within {
+    background: var(--pdt-ink);
+}
+
+.pdt-field__box:focus-within .pdt-field__control {
+    box-shadow: inset 0 0 0 1.5px var(--pdt-ink);
+}
+
+.pdt-field.is-invalid .pdt-field__box {
+    background: var(--pdt-red-text);
+}
+
+.pdt-field input {
+    flex: 1;
+    min-width: 0;
+    height: 54px;
+    padding: 0 18px;
+    border: 0;
+    outline: 0;
+    background: none;
+    font: inherit;
+    font-size: 16px;
+    color: var(--pdt-ink);
+    appearance: none;
+}
+
+/* Keep the field white when the browser fills it in. */
+.pdt-field input:-webkit-autofill {
+    -webkit-text-fill-color: var(--pdt-ink);
+    box-shadow: inset 0 0 0 100px #fff;
+}
+
+.pdt-field__toggle {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 50px;
+    height: 54px;
+    color: var(--pdt-muted);
+    transition: color 0.2s var(--pdt-ease);
+}
+
+.pdt-field__toggle:hover,
+.pdt-field__toggle[aria-pressed="true"] {
+    color: var(--pdt-ink);
+}
+
+.pdt .pdt-field__toggle:focus-visible {
+    outline-offset: -8px;
+}
+
+.pdt-field__toggle svg {
+    width: 21px;
+    height: 21px;
+}
+
+.pdt-field__error {
+    margin-top: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--pdt-red-text);
+}
+
+.pdt-auth__social {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--pdt-ink-2);
+    transition: color 0.2s var(--pdt-ease);
+}
+
+.pdt .pdt-auth__social:hover {
+    color: var(--pdt-red-text);
+}
+
+.pdt-auth__social svg {
+    width: 18px;
+    height: 18px;
+}
+
+.pdt-auth__side {
+    position: sticky;
+    top: 0;
+    display: flex;
+    align-items: flex-end;
+    align-self: start;
+    height: 100svh;
+    padding: clamp(32px, 4vw, 64px);
+    background: var(--pdt-ink);
+    color: #fff;
+    overflow: hidden;
+    isolation: isolate;
+}
+
+.pdt-auth__photo {
+    position: absolute;
+    inset: 0;
+    z-index: -3;
+}
+
+.pdt-auth__photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 40%;
+}
+
+/* The same eastern light as the homepage hero. */
+.pdt-auth__dawn {
+    --pdt-dawn: min(64vw, 900px);
+    position: absolute;
+    z-index: -1;
+    right: calc(var(--pdt-dawn) * -0.24);
+    bottom: calc(var(--pdt-dawn) * -0.5);
+    width: var(--pdt-dawn);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(255, 96, 28, 0.6) 0%, rgba(229, 20, 14, 0.34) 38%, rgba(229, 20, 14, 0) 72%);
+    mix-blend-mode: screen;
+    opacity: 0.85;
+    pointer-events: none;
+}
+
+.pdt-auth__tagline {
+    /* Sized so "untuk Indonesia" stays on one line inside the panel. */
+    font-size: clamp(34px, 3.9vw, 72px);
+    font-stretch: 122%;
+    font-weight: 900;
+    line-height: 0.98;
+    letter-spacing: -0.025em;
+    text-transform: uppercase;
+}
+
+.pdt-auth__tagline b {
+    font-weight: 900;
+    color: var(--pdt-yellow);
+}
+
+@media (max-width: 991.98px) {
+    .pdt-auth {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .pdt-auth__side {
+        display: none;
+    }
+}
+
 /* ---------- Motion safety ---------- */
 
 @media (prefers-reduced-motion: reduce) {

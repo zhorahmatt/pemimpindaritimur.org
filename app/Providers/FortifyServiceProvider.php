@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use Inertia\Inertia;
+use App\Models\Profile;
 use Illuminate\Support\Str;
 use Illuminate\Http\Request;
 use Laravel\Fortify\Fortify;
@@ -46,7 +47,10 @@ class FortifyServiceProvider extends ServiceProvider
 
         //login
         Fortify::loginView(function () {
-            return Inertia::render('Auth/Login');
+            return Inertia::render('Auth/Login', [
+                // Brand lockup and Instagram link; the page has built-in fallbacks when this is null.
+                'profile' => Profile::query()->select('name', 'logo', 'instagram')->find(1),
+            ]);
         });
 
         //logout
