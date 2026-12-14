@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Gallery;
+use App\Models\InstagramPost;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -14,7 +15,8 @@ class GalleryController extends Controller
         $galleries = Gallery::latest()->get();
 
         return inertia('Admin/Galleries/Index', [
-            'galleries' => $galleries,
+            'galleries'      => $galleries,
+            'instagramPosts' => InstagramPost::latest('id')->get(),
         ]);
     }
 

@@ -1642,6 +1642,24 @@
     margin-top: 12px;
 }
 
+/* Heading of a second block on a page (Instagram posts under the photo grid). */
+
+.adm-subhead {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px 20px;
+    margin: 40px 0 12px;
+}
+
+.adm-subhead p {
+    margin-top: 4px;
+    max-width: 72ch;
+    font-size: 13.5px;
+    color: var(--adm-muted);
+}
+
 /* Photo grid */
 
 .adm-grid {

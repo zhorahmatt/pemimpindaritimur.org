@@ -2336,6 +2336,89 @@
     }
 }
 
+/* Instagram posts under the photo wall. The posts themselves are Instagram's own embeds. */
+.pdt-instawall--after {
+    margin-top: clamp(56px, 7vw, 104px);
+}
+
+.pdt-instawall__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 14px 28px;
+    margin-bottom: clamp(24px, 3vw, 40px);
+}
+
+.pdt-instawall__title {
+    font-size: clamp(26px, 3vw, 44px);
+    font-stretch: 122%;
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+}
+
+.pdt-instawall__title b {
+    color: var(--pdt-red-text);
+}
+
+/* 326px is the narrowest an Instagram embed renders. */
+.pdt-instagrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(326px, 100%), 1fr));
+    gap: clamp(16px, 2vw, 28px);
+    align-items: start;
+}
+
+.pdt-insta {
+    position: relative;
+    max-width: 540px;
+    margin-inline: auto;
+}
+
+/* Room for the post while it loads, so the page does not jump when it arrives. */
+.pdt-insta.is-waiting,
+.pdt-insta.is-loading {
+    min-height: 640px;
+}
+
+/* Instagram sets these inline on its frame; the grid decides the width here. */
+.pdt .pdt-insta__post iframe {
+    width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+}
+
+.pdt-insta__card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    min-height: 220px;
+    padding: 24px;
+    color: var(--pdt-ink);
+    background: var(--pdt-soft);
+    border: 1px solid var(--pdt-line);
+}
+
+.pdt-insta.is-waiting .pdt-insta__card,
+.pdt-insta.is-loading .pdt-insta__card {
+    position: absolute;
+    inset: 0;
+}
+
+.pdt-insta__card > svg {
+    width: 28px;
+    height: 28px;
+    margin-bottom: auto;
+    color: var(--pdt-red-text);
+}
+
+.pdt-insta__label {
+    font-size: 14px;
+    color: var(--pdt-muted);
+}
+
 /* ---------- Inner pages: article ---------- */
 
 .pdt-article__head {

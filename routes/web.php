@@ -13,6 +13,10 @@ Route::prefix('admin')->middleware('auth')->group(function () {
     Route::put('/account', [\App\Http\Controllers\Admin\AccountController::class, 'update'])->name('admin.account.update');
 
     // One key of App\Support\AdminAccess per page; a role lists the keys it may open.
+    Route::middleware('access:galleries')->group(function () {
+        Route::post('/galleries/instagram', [\App\Http\Controllers\Admin\InstagramPostController::class, 'store'])->name('admin.galleries.instagram.store');
+        Route::delete('/galleries/instagram/{instagramPost}', [\App\Http\Controllers\Admin\InstagramPostController::class, 'destroy'])->name('admin.galleries.instagram.destroy');
+    });
     Route::resource('/galleries', \App\Http\Controllers\Admin\GalleryController::class, ['as' => 'admin'])->middleware('access:galleries');
     Route::resource('/activities', \App\Http\Controllers\Admin\ActivityController::class, ['as' => 'admin'])->middleware('access:activities');
     Route::resource('/programs', \App\Http\Controllers\Admin\ProgramController::class, ['as' => 'admin'])->middleware('access:programs');

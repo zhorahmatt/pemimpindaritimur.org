@@ -6,6 +6,10 @@
     <div ref="root" class="adm-page">
         <PageHead title="Galeri" :description="summary">
             <template #actions>
+                <button type="button" class="adm-btn adm-btn--line" @click="openLinks">
+                    <Icon :icon="iconLink" aria-hidden="true" />
+                    Tambah posting Instagram
+                </button>
                 <button type="button" class="adm-btn adm-btn--primary" @click="openUpload">
                     <Icon :icon="iconUpload" aria-hidden="true" />
                     Unggah foto
@@ -47,6 +51,77 @@
                 </div>
             </li>
         </TransitionGroup>
+
+        <!-- Instagram posts: only the link is kept, the public page shows the post as an embed. -->
+        <header class="adm-subhead" data-reveal>
+            <div>
+                <h2 id="adm-instagram" class="adm-h2">Posting Instagram</h2>
+                <p>Tampil sebagai embed di halaman Galeri, di bawah foto. Hanya posting dari akun publik yang bisa tampil.</p>
+            </div>
+        </header>
+
+        <section class="adm-list" data-reveal aria-labelledby="adm-instagram">
+            <EmptyState v-if="!instagramPosts.length" :icon="iconCamera" title="Belum ada posting Instagram"
+                text="Tempel tautan posting, dan posting itu tampil di halaman Galeri langsung dari Instagram.">
+                <button type="button" class="adm-btn adm-btn--line" @click="openLinks">
+                    <Icon :icon="iconLink" aria-hidden="true" />
+                    Tambah posting Instagram
+                </button>
+            </EmptyState>
+
+            <TransitionGroup v-else tag="ul" :css="false" @leave="onPostLeave">
+                <li v-for="post in instagramPosts" :key="post.id" class="adm-item" :data-id="post.id" data-reveal-row>
+                    <Thumb variant="round" :icon="iconCamera" />
+
+                    <div class="adm-item__main">
+                        <a :href="post.url" class="adm-item__title" target="_blank" rel="noopener">{{ shortUrl(post) }}</a>
+                        <p class="adm-item__meta">
+                            {{ kindLabel(post) }} · ditambahkan {{ timeAgo(post.created_at) }}
+                        </p>
+                    </div>
+
+                    <div class="adm-item__actions">
+                        <a :href="post.url" class="adm-btn adm-btn--line adm-btn--sm" target="_blank" rel="noopener">
+                            <Icon :icon="iconOpen" aria-hidden="true" />
+                            Buka
+                            <span class="adm-sr">{{ shortUrl(post) }} di Instagram, tab baru</span>
+                        </a>
+                        <button type="button" class="adm-btn adm-btn--icon adm-btn--danger-ghost adm-btn--sm"
+                            title="Hapus" @click="askDeletePost(post)">
+                            <Icon :icon="iconTrash" aria-hidden="true" />
+                            <span class="adm-sr">Hapus {{ shortUrl(post) }} dari galeri</span>
+                        </button>
+                    </div>
+                </li>
+            </TransitionGroup>
+        </section>
+
+        <!-- Add Instagram posts: one link per line. -->
+        <Modal :open="linksOpen" title="Tambah posting Instagram" form :busy="linksForm.processing"
+            @close="linksOpen = false" @submit="saveLinks">
+            <div class="adm-fields">
+                <Field v-slot="field" label="Tautan posting" required :error="linksForm.errors.links"
+                    hint="Satu tautan per baris, maksimal 20. Salin dari menu Bagikan → Salin tautan di Instagram.">
+                    <textarea v-model="linksForm.links" class="adm-textarea" rows="6" spellcheck="false"
+                        placeholder="https://www.instagram.com/p/…" :id="field.id"
+                        :aria-describedby="field.describedby" :aria-invalid="field.invalid" data-autofocus></textarea>
+                </Field>
+            </div>
+
+            <template #footer>
+                <button type="button" class="adm-btn adm-btn--line" :disabled="linksForm.processing"
+                    @click="linksOpen = false">Batal</button>
+                <button type="submit" class="adm-btn adm-btn--primary"
+                    :disabled="linksForm.processing || !linksForm.links.trim()">
+                    <span v-if="linksForm.processing" class="adm-spin" aria-hidden="true"></span>
+                    {{ linksForm.processing ? 'Menambahkan…' : 'Tambahkan' }}
+                </button>
+            </template>
+        </Modal>
+
+        <ConfirmDelete :open="postConfirmOpen" title="Hapus posting dari galeri?"
+            :fallback="`${doomedPost ? shortUrl(doomedPost) : 'Posting ini'} tidak lagi tampil di halaman Galeri. Posting aslinya di Instagram tidak terpengaruh.`"
+            :with-file="false" :busy="deletingPost" @close="postConfirmOpen = false" @confirm="destroyPost" />
 
         <!-- Upload: several photos in one go, sent one after another. -->
         <Modal :open="uploadOpen" title="Unggah foto" size="lg" form :busy="uploading" @close="closeUpload"
@@ -137,13 +212,17 @@ import iconEdit from '@iconify-icons/solar/pen-2-linear';
 import iconTrash from '@iconify-icons/solar/trash-bin-minimalistic-linear';
 import iconDone from '@iconify-icons/solar/check-circle-bold';
 import iconRemove from '@iconify-icons/solar/close-circle-linear';
+import iconLink from '@iconify-icons/solar/link-linear';
+import iconCamera from '@iconify-icons/solar/camera-linear';
+import iconOpen from '@iconify-icons/solar/square-arrow-right-up-linear';
 import PageHead from '../../../Components/Admin/PageHead.vue';
+import Thumb from '../../../Components/Admin/Thumb.vue';
 import EmptyState from '../../../Components/Admin/EmptyState.vue';
 import Modal from '../../../Components/Admin/Modal.vue';
 import Field from '../../../Components/Admin/Field.vue';
 import ImageDrop from '../../../Components/Admin/ImageDrop.vue';
 import ConfirmDelete from '../../../Components/Admin/ConfirmDelete.vue';
-import { fileSize, storageUrl } from '../../../lib/adminFormat';
+import { fileSize, storageUrl, timeAgo } from '../../../lib/adminFormat';
 import { popIn, popOut, revealPage } from '../../../lib/adminMotion';
 import { useDelete } from '../../../lib/adminList';
 import { toast } from '../../../lib/toast';
@@ -153,10 +232,17 @@ const PATH = '/admin/galleries';
 const props = defineProps({
     // Every photo, newest first: { id, image, description }
     galleries: { type: Array, required: true },
+    // Instagram posts shown as embeds, newest first: { id, kind, shortcode, url, created_at }
+    instagramPosts: { type: Array, default: () => [] },
 });
 
 const root = ref(null);
-const summary = computed(() => (props.galleries.length ? `${props.galleries.length} foto · tampil di beranda dan halaman Galeri` : 'Foto kegiatan yayasan.'));
+const summary = computed(() => {
+    const parts = [];
+    if (props.galleries.length) parts.push(`${props.galleries.length} foto`);
+    if (props.instagramPosts.length) parts.push(`${props.instagramPosts.length} posting Instagram`);
+    return parts.length ? `${parts.join(' · ')} · tampil di halaman Galeri` : 'Foto kegiatan yayasan.';
+});
 
 const { doomed, confirmOpen, deleting, askDelete, destroy, onRowLeave } = useDelete((photo) => `${PATH}/${photo.id}`, 'Foto dihapus', popOut);
 
@@ -276,6 +362,43 @@ const saveEdit = () => {
                 toast('Foto diperbarui');
             },
         });
+};
+
+// Instagram posts
+const KIND_LABELS = { p: 'Posting', reel: 'Reel', tv: 'Video' };
+const kindLabel = (post) => KIND_LABELS[post.kind] ?? 'Posting';
+const shortUrl = (post) => `instagram.com/${post.kind}/${post.shortcode}`;
+
+const {
+    doomed: doomedPost,
+    confirmOpen: postConfirmOpen,
+    deleting: deletingPost,
+    askDelete: askDeletePost,
+    destroy: destroyPost,
+    onRowLeave: onPostLeave,
+} = useDelete((post) => `${PATH}/instagram/${post.id}`, 'Posting dihapus dari galeri');
+
+const linksOpen = ref(false);
+const linksForm = useForm({ links: '' });
+
+const openLinks = () => {
+    linksForm.reset();
+    linksForm.clearErrors();
+    linksOpen.value = true;
+};
+
+const saveLinks = () => {
+    if (linksForm.processing || !linksForm.links.trim()) return;
+    const before = props.instagramPosts.length;
+    linksForm.post(`${PATH}/instagram`, {
+        preserveState: true,
+        preserveScroll: true,
+        onSuccess: () => {
+            linksOpen.value = false;
+            const added = props.instagramPosts.length - before;
+            toast(added > 1 ? `${added} posting ditambahkan` : 'Posting ditambahkan');
+        },
+    });
 };
 
 let finishReveal = () => {};
