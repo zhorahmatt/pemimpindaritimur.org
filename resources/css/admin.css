@@ -1889,6 +1889,203 @@
     gap: 8px;
 }
 
+/* Users and roles */
+
+.adm-item .adm-avatar {
+    width: 42px;
+    height: 42px;
+    font-size: 14px;
+}
+
+.adm-status--key {
+    background: var(--adm-red-soft);
+    color: var(--adm-red-text);
+}
+
+.adm-status--none {
+    background: var(--adm-amber-soft);
+    color: var(--adm-amber);
+}
+
+.adm-you {
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: var(--adm-canvas);
+    color: var(--adm-ink-2);
+    font-size: 11.5px;
+    font-weight: 700;
+    vertical-align: 2px;
+}
+
+.adm-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+}
+
+.adm-chip {
+    padding: 2px 9px;
+    border: 1px solid var(--adm-line);
+    border-radius: 999px;
+    background: var(--adm-paper);
+    color: var(--adm-ink-2);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+.adm-item__side {
+    flex: none;
+    min-width: 92px;
+    color: var(--adm-muted);
+    font-size: 13px;
+    text-align: right;
+}
+
+.adm-locked {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 6px;
+    color: var(--adm-muted);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.adm-locked svg {
+    font-size: 16px;
+}
+
+/* Checklist: the pages a role may open */
+
+.adm-checks {
+    overflow: hidden;
+    border: 1px solid var(--adm-line);
+    border-radius: 10px;
+    background: var(--adm-paper);
+}
+
+.adm-checks + .adm-checks {
+    margin-top: 12px;
+}
+
+.adm-checks__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 12px;
+    background: var(--adm-canvas);
+    color: var(--adm-muted);
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.adm-checks__all {
+    color: var(--adm-ink);
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: 0;
+    text-decoration: underline;
+    text-transform: none;
+    text-underline-offset: 3px;
+}
+
+.adm-check {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 11px 12px;
+    border-top: 1px solid var(--adm-line);
+    cursor: pointer;
+    transition: background-color 0.15s var(--adm-ease);
+}
+
+.adm-check:hover {
+    background: #fbfaf8;
+}
+
+.adm-check input {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    margin: 1px 0 0;
+    border: 1.5px solid var(--adm-line-strong);
+    border-radius: 5px;
+    background: var(--adm-paper) center / 12px 12px no-repeat;
+    cursor: pointer;
+    appearance: none;
+    transition:
+        background-color 0.15s var(--adm-ease),
+        border-color 0.15s var(--adm-ease),
+        transform 0.15s var(--adm-ease);
+}
+
+.adm-check input:checked {
+    border-color: var(--adm-ink);
+    background-color: var(--adm-ink);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 6.2l2.4 2.4 4.6-5'/%3E%3C/svg%3E");
+}
+
+.adm-check:active input {
+    transform: scale(0.9);
+}
+
+.adm-check input:focus-visible {
+    outline: none;
+    box-shadow: var(--adm-ring);
+}
+
+.adm-check__text {
+    display: grid;
+    gap: 1px;
+    min-width: 0;
+}
+
+.adm-check__text strong {
+    color: var(--adm-ink);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.adm-check__text span {
+    color: var(--adm-muted);
+    font-size: 13px;
+    line-height: 1.45;
+}
+
+.adm-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 11px 12px;
+    border-radius: 10px;
+    background: var(--adm-canvas);
+    color: var(--adm-ink-2);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.adm-note svg {
+    flex: none;
+    margin-top: 1px;
+    font-size: 17px;
+    color: var(--adm-muted);
+}
+
+.adm-field__row {
+    display: flex;
+    gap: 8px;
+}
+
+.adm-field__row > :first-child {
+    flex: 1;
+    min-width: 0;
+}
+
 /* Dialog */
 
 .adm-dialog {
@@ -1898,7 +2095,8 @@
     display: grid;
     place-items: center;
     overflow-y: auto;
-    padding: 24px 16px;
+    /* The vertical gap is a margin on the panel, so its sticky footer reaches the window edge. */
+    padding: 0 16px;
 }
 
 .adm-dialog__scrim {
@@ -1911,6 +2109,7 @@
     position: relative;
     width: 100%;
     max-width: 520px;
+    margin: 24px 0;
     background: var(--adm-paper);
     border-radius: 16px;
     box-shadow: var(--adm-shadow-lg);
@@ -1956,6 +2155,10 @@
 }
 
 .adm-dialog__foot {
+    /* Stays in reach when the dialog is taller than the window (the role checklist). */
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
     display: flex;
     justify-content: flex-end;
     gap: 8px;
@@ -2140,6 +2343,11 @@
 
     .adm-savebar__state span:not(.adm-dot) {
         display: none;
+    }
+
+    .adm-item__side {
+        min-width: 0;
+        text-align: left;
     }
 
     .adm-savebar {

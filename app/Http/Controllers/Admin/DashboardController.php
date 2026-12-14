@@ -9,6 +9,7 @@ use App\Models\Gallery;
 use App\Models\Partner;
 use App\Models\Program;
 use App\Models\Testimonial;
+use App\Models\User;
 use Illuminate\Http\Request;
 
 class DashboardController extends Controller
@@ -27,7 +28,7 @@ class DashboardController extends Controller
                 'testimonials' => Testimonial::count(),
                 'partners'     => Partner::count(),
             ],
-            'recent' => $this->recentlyEdited(),
+            'recent' => $this->recentlyEdited($request->user()),
         ]);
     }
 
@@ -46,15 +47,17 @@ class DashboardController extends Controller
     /**
      * The latest edited activities, programs and blog posts, newest first.
      */
-    private function recentlyEdited(): array
+    private function recentlyEdited(User $user): array
     {
         $sources = [
-            ['type' => 'Kegiatan', 'path' => '/admin/activities', 'model' => Activity::class],
-            ['type' => 'Program', 'path' => '/admin/programs', 'model' => Program::class],
-            ['type' => 'Blog', 'path' => '/admin/blogs', 'model' => Blog::class],
+            ['type' => 'Kegiatan', 'page' => 'activities', 'path' => '/admin/activities', 'model' => Activity::class],
+            ['type' => 'Program', 'page' => 'programs', 'path' => '/admin/programs', 'model' => Program::class],
+            ['type' => 'Blog', 'page' => 'blogs', 'path' => '/admin/blogs', 'model' => Blog::class],
         ];
 
         return collect($sources)
+            // Each row links to an edit page, so only list what this user may open.
+            ->filter(fn (array $source) => $user->canAccess($source['page']))
             ->flatMap(fn (array $source) => $source['model']::query()
                 ->latest('updated_at')
                 ->take(self::RECENT_LIMIT)

@@ -71,7 +71,11 @@ export function useDelete(urlFor, doneMessage, animate = collapseOut) {
                 confirmOpen.value = false;
                 toast(doneMessage);
             },
-            onError: () => toast.error('Gagal menghapus. Coba lagi.'),
+            // The server may refuse with a reason (a role still in use, the last administrator).
+            onError: (errors) => {
+                confirmOpen.value = false;
+                toast.error(Object.values(errors)[0] ?? 'Gagal menghapus. Coba lagi.');
+            },
             onFinish: () => (deleting.value = false),
         });
     };

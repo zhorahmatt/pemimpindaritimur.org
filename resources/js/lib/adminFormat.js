@@ -46,3 +46,12 @@ export function isBlankHtml(html) {
     if (/<img|<iframe|<video/i.test(html)) return false;
     return html.replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').trim() === '';
 }
+
+/** Up to two initials of a person's name, for an avatar without a photo. */
+export const initialsOf = (name) =>
+    (name || '')
+        .split(' ')
+        .filter(Boolean)
+        .map((part) => part[0].toUpperCase())
+        .join('')
+        .slice(0, 2);

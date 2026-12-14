@@ -9,7 +9,7 @@
         </Link>
 
         <nav class="adm-nav" aria-label="Navigasi admin">
-            <template v-for="group in groups" :key="group.label || 'utama'">
+            <template v-for="group in visibleGroups" :key="group.label || 'utama'">
                 <p v-if="group.label" class="adm-nav__label">{{ group.label }}</p>
                 <ul>
                     <li v-for="item in group.items" :key="item.href">
@@ -30,7 +30,7 @@
             </a>
 
             <div v-if="user" class="adm-user">
-                <span class="adm-avatar" aria-hidden="true">{{ initials }}</span>
+                <span class="adm-avatar" aria-hidden="true">{{ initialsOf(user.name) }}</span>
                 <span class="adm-user__text">
                     <strong>{{ user.name }}</strong>
                     <span>{{ user.email }}</span>
@@ -57,10 +57,14 @@ import iconTestimonial from '@iconify-icons/solar/chat-round-line-linear';
 import iconPartner from '@iconify-icons/solar/medal-ribbon-star-linear';
 import iconProfile from '@iconify-icons/solar/buildings-2-linear';
 import iconAccount from '@iconify-icons/solar/user-circle-linear';
+import iconUsers from '@iconify-icons/solar/users-group-two-rounded-linear';
+import iconRoles from '@iconify-icons/solar/shield-user-linear';
 import iconExternal from '@iconify-icons/solar/arrow-right-up-linear';
 import iconLogout from '@iconify-icons/solar/logout-2-linear';
+import { initialsOf } from '../lib/adminFormat';
 
 // The whole menu lives here: add an item to a group to add a page to the sidebar.
+// `page` is the item's key in App\Support\AdminAccess; an item without one is open to everyone.
 const groups = [
     {
         label: '',
@@ -69,19 +73,26 @@ const groups = [
     {
         label: 'Publikasi',
         items: [
-            { label: 'Galeri', href: '/admin/galleries', icon: iconGallery },
-            { label: 'Kegiatan Internal', href: '/admin/activities', icon: iconActivity },
-            { label: 'Program Amal', href: '/admin/programs', icon: iconProgram },
-            { label: 'Blog', href: '/admin/blogs', icon: iconBlog },
-            { label: 'Testimoni', href: '/admin/testimonials', icon: iconTestimonial },
+            { label: 'Galeri', href: '/admin/galleries', icon: iconGallery, page: 'galleries' },
+            { label: 'Kegiatan Internal', href: '/admin/activities', icon: iconActivity, page: 'activities' },
+            { label: 'Program Amal', href: '/admin/programs', icon: iconProgram, page: 'programs' },
+            { label: 'Blog', href: '/admin/blogs', icon: iconBlog, page: 'blogs' },
+            { label: 'Testimoni', href: '/admin/testimonials', icon: iconTestimonial, page: 'testimonials' },
         ],
     },
     {
         label: 'Lainnya',
         items: [
-            { label: 'Logo Partner', href: '/admin/partners', icon: iconPartner },
-            { label: 'Profil Yayasan', href: '/admin/profile', icon: iconProfile },
-            { label: 'Akun', href: '/admin/user', icon: iconAccount },
+            { label: 'Logo Partner', href: '/admin/partners', icon: iconPartner, page: 'partners' },
+            { label: 'Profil Yayasan', href: '/admin/profile', icon: iconProfile, page: 'profile' },
+        ],
+    },
+    {
+        label: 'Pengaturan',
+        items: [
+            { label: 'Pengguna', href: '/admin/user', icon: iconUsers, page: 'users' },
+            { label: 'Peran', href: '/admin/roles', icon: iconRoles, page: 'users' },
+            { label: 'Akun saya', href: '/admin/account', icon: iconAccount },
         ],
     },
 ];
@@ -90,12 +101,11 @@ const page = usePage();
 const user = computed(() => page.props.auth?.user);
 const isCurrent = (href) => page.url.startsWith(href);
 
-const initials = computed(() =>
-    (user.value?.name || '')
-        .split(' ')
-        .filter(Boolean)
-        .map((part) => part[0].toUpperCase())
-        .join('')
-        .slice(0, 2),
-);
+// Only the pages this user's role may open; a group left empty is not shown at all.
+const visibleGroups = computed(() => {
+    const can = page.props.auth?.can ?? {};
+    return groups
+        .map((group) => ({ ...group, items: group.items.filter((item) => !item.page || can[item.page]) }))
+        .filter((group) => group.items.length);
+});
 </script>

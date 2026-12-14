@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Support\AdminAccess;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -48,6 +49,9 @@ class HandleInertiaRequests extends Middleware
             //user authenticated
             'auth'  => [
                 'user'      => fn() => $request->user(),
+                // Name of the user's role, and which admin pages it may open: [key => bool]
+                'role'      => fn() => $request->user()?->role?->name,
+                'can'       => fn() => AdminAccess::mapFor($request->user()),
             ],
 
             'TinyMCEApiKey' => config('tinymce.api_key'),

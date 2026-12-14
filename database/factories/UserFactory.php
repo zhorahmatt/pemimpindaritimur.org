@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Models\Role;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -30,6 +31,27 @@ class UserFactory extends Factory
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
         ];
+    }
+
+    /** Give the user the built-in Administrator role (full access). */
+    public function administrator(): static
+    {
+        return $this->state(fn () => ['role_id' => Role::administrator()->id]);
+    }
+
+    /**
+     * Give the user a fresh role that may open the given admin pages.
+     *
+     * @param  list<string>  $pages  keys from App\Support\AdminAccess
+     */
+    public function withAccess(array $pages): static
+    {
+        return $this->state(fn () => [
+            'role_id' => Role::create([
+                'name'        => 'Peran ' . Str::random(8),
+                'permissions' => $pages,
+            ])->id,
+        ]);
     }
 
     /**

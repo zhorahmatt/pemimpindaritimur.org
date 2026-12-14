@@ -6,17 +6,25 @@ use App\Exports\MinautExport;
 use Illuminate\Support\Facades\Route;
 use Maatwebsite\Excel\Facades\Excel;
 
-Route::prefix('admin')->group(function () {
-    Route::group(['middleware' => ['auth']], function () {
-        Route::get('/dashboard', App\Http\Controllers\Admin\DashboardController::class)->name('admin.dashboard');
-        Route::resource('/galleries', \App\Http\Controllers\Admin\GalleryController::class, ['as' => 'admin']);
-        Route::resource('/activities', \App\Http\Controllers\Admin\ActivityController::class, ['as' => 'admin']);
-        Route::resource('/programs', \App\Http\Controllers\Admin\ProgramController::class, ['as' => 'admin']);
-        Route::resource('/blogs', \App\Http\Controllers\Admin\BlogController::class, ['as' => 'admin']);
-        Route::resource('/testimonials', \App\Http\Controllers\Admin\TestimonialController::class, ['as' => 'admin']);
-        Route::resource('/partners', \App\Http\Controllers\Admin\PartnerController::class, ['as' => 'admin']);
-        Route::resource('/profile', \App\Http\Controllers\Admin\ProfileController::class, ['as' => 'admin']);
-        Route::resource('/user', \App\Http\Controllers\Admin\UserController::class, ['as' => 'admin']);
+Route::prefix('admin')->middleware('auth')->group(function () {
+    // Open to everyone who is signed in.
+    Route::get('/dashboard', App\Http\Controllers\Admin\DashboardController::class)->name('admin.dashboard');
+    Route::get('/account', [\App\Http\Controllers\Admin\AccountController::class, 'edit'])->name('admin.account.edit');
+    Route::put('/account', [\App\Http\Controllers\Admin\AccountController::class, 'update'])->name('admin.account.update');
+
+    // One key of App\Support\AdminAccess per page; a role lists the keys it may open.
+    Route::resource('/galleries', \App\Http\Controllers\Admin\GalleryController::class, ['as' => 'admin'])->middleware('access:galleries');
+    Route::resource('/activities', \App\Http\Controllers\Admin\ActivityController::class, ['as' => 'admin'])->middleware('access:activities');
+    Route::resource('/programs', \App\Http\Controllers\Admin\ProgramController::class, ['as' => 'admin'])->middleware('access:programs');
+    Route::resource('/blogs', \App\Http\Controllers\Admin\BlogController::class, ['as' => 'admin'])->middleware('access:blogs');
+    Route::resource('/testimonials', \App\Http\Controllers\Admin\TestimonialController::class, ['as' => 'admin'])->middleware('access:testimonials');
+    Route::resource('/partners', \App\Http\Controllers\Admin\PartnerController::class, ['as' => 'admin'])->middleware('access:partners');
+    Route::resource('/profile', \App\Http\Controllers\Admin\ProfileController::class, ['as' => 'admin'])->middleware('access:profile');
+
+    // Users and roles: the Administrator role only.
+    Route::middleware('access:users')->group(function () {
+        Route::resource('/user', \App\Http\Controllers\Admin\UserController::class, ['as' => 'admin'])->only(['index', 'store', 'update', 'destroy']);
+        Route::resource('/roles', \App\Http\Controllers\Admin\RoleController::class, ['as' => 'admin'])->only(['index', 'store', 'update', 'destroy']);
     });
 });
 
@@ -52,7 +60,7 @@ Route::get('/minaut-indonesia/dashboard/export', function () {
 //hpi
 Route::get('/hpi', [\App\Http\Controllers\User\OtherController::class, 'getHpi'])->name('hpi.index');
 Route::post('/hpi', [\App\Http\Controllers\User\OtherController::class, 'registNewHpi'])->name('hpi.index');
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'access:hpi'])->group(function () {
     Route::get('/hpi/dashboard', [\App\Http\Controllers\User\OtherController::class, 'showDashboardHpi'])->name('hpi.show');
     Route::put('/hpi/dashboard/{data}', [\App\Http\Controllers\User\OtherController::class, 'updateDashboardHpi'])->name('hpi.update');
     Route::delete('/hpi/dashboard/{data}', [\App\Http\Controllers\User\OtherController::class, 'destroyDashboardHpi'])->name('hpi.destroy');

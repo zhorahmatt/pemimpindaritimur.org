@@ -27,4 +27,7 @@ defineProps({
 defineEmits(['update:modelValue']);
 
 const shown = ref(false);
+
+// Lets a form show a password it has just generated.
+defineExpose({ reveal: () => (shown.value = true) });
 </script>

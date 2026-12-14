@@ -9,7 +9,7 @@
             <h1>Selamat datang, {{ firstName }}</h1>
         </header>
 
-        <section aria-labelledby="adm-ringkasan">
+        <section v-if="cards.length" aria-labelledby="adm-ringkasan">
             <h2 id="adm-ringkasan" class="adm-sr">Ringkasan konten</h2>
             <ul class="adm-stats">
                 <li v-for="card in cards" :key="card.href">
@@ -25,7 +25,14 @@
             </ul>
         </section>
 
-        <div class="adm-cols">
+        <section v-if="!cards.length" class="adm-panel">
+            <p class="adm-panel__empty">
+                {{ role ? `Peran Anda (${role}) belum mencakup halaman konten.` : 'Akun Anda belum diberi peran.' }}
+                Hubungi Administrator untuk mendapatkan akses.
+            </p>
+        </section>
+
+        <div v-else class="adm-cols">
             <section class="adm-panel" aria-labelledby="adm-terbaru">
                 <div class="adm-panel__head">
                     <h2 id="adm-terbaru" class="adm-h2">Terakhir diperbarui</h2>
@@ -44,7 +51,7 @@
             </section>
 
             <div class="adm-stack">
-                <section class="adm-panel" aria-labelledby="adm-buat">
+                <section v-if="actions.length" class="adm-panel" aria-labelledby="adm-buat">
                     <div class="adm-panel__head">
                         <h2 id="adm-buat" class="adm-h2">Buat konten</h2>
                     </div>
@@ -119,27 +126,33 @@ const publishedNote = ({ total, published }) => {
     return archived ? `${published} terbit · ${archived} arsip` : 'Semua terbit';
 };
 
-const cards = computed(() => [
-    { label: 'Kegiatan', href: '/admin/activities', icon: iconActivity, total: props.stats.activities.total, note: publishedNote(props.stats.activities) },
-    { label: 'Program', href: '/admin/programs', icon: iconProgram, total: props.stats.programs.total, note: publishedNote(props.stats.programs) },
-    { label: 'Blog', href: '/admin/blogs', icon: iconBlog, total: props.stats.blogs.total, note: publishedNote(props.stats.blogs) },
-    { label: 'Galeri', href: '/admin/galleries', icon: iconGallery, total: props.stats.galleries, note: 'Foto' },
-    { label: 'Testimoni', href: '/admin/testimonials', icon: iconTestimonial, total: props.stats.testimonials, note: 'Cerita anggota' },
-    { label: 'Partner', href: '/admin/partners', icon: iconPartner, total: props.stats.partners, note: 'Logo mitra' },
-]);
+// Everything below is narrowed to the pages this user's role may open (`page` is the
+// key in App\Support\AdminAccess), so the dashboard never links to a page that refuses them.
+const can = computed(() => page.props.auth?.can ?? {});
+const role = computed(() => page.props.auth?.role);
+const allowed = (items) => items.filter((item) => can.value[item.page]);
 
-const actions = [
-    { label: 'Tambah kegiatan', href: '/admin/activities/create', icon: iconActivity },
-    { label: 'Tambah program', href: '/admin/programs/create', icon: iconProgram },
-    { label: 'Tulis blog', href: '/admin/blogs/create', icon: iconBlog },
-];
+const cards = computed(() => allowed([
+    { page: 'activities', label: 'Kegiatan', href: '/admin/activities', icon: iconActivity, total: props.stats.activities.total, note: publishedNote(props.stats.activities) },
+    { page: 'programs', label: 'Program', href: '/admin/programs', icon: iconProgram, total: props.stats.programs.total, note: publishedNote(props.stats.programs) },
+    { page: 'blogs', label: 'Blog', href: '/admin/blogs', icon: iconBlog, total: props.stats.blogs.total, note: publishedNote(props.stats.blogs) },
+    { page: 'galleries', label: 'Galeri', href: '/admin/galleries', icon: iconGallery, total: props.stats.galleries, note: 'Foto' },
+    { page: 'testimonials', label: 'Testimoni', href: '/admin/testimonials', icon: iconTestimonial, total: props.stats.testimonials, note: 'Cerita anggota' },
+    { page: 'partners', label: 'Partner', href: '/admin/partners', icon: iconPartner, total: props.stats.partners, note: 'Logo mitra' },
+]));
+
+const actions = computed(() => allowed([
+    { page: 'activities', label: 'Tambah kegiatan', href: '/admin/activities/create', icon: iconActivity },
+    { page: 'programs', label: 'Tambah program', href: '/admin/programs/create', icon: iconProgram },
+    { page: 'blogs', label: 'Tulis blog', href: '/admin/blogs/create', icon: iconBlog },
+]));
 
 // Homepage sections that stay hidden until they have content.
 const todos = computed(() =>
-    [
-        { empty: !props.stats.galleries, title: 'Galeri masih kosong', note: 'Bagian Galeri di beranda belum tampil', href: '/admin/galleries' },
-        { empty: !props.stats.testimonials, title: 'Belum ada testimoni', note: 'Bagian Testimoni di beranda belum tampil', href: '/admin/testimonials' },
-        { empty: !props.stats.partners, title: 'Belum ada logo partner', note: 'Bagian Partner di beranda belum tampil', href: '/admin/partners' },
-    ].filter((todo) => todo.empty),
+    allowed([
+        { page: 'galleries', empty: !props.stats.galleries, title: 'Galeri masih kosong', note: 'Bagian Galeri di beranda belum tampil', href: '/admin/galleries' },
+        { page: 'testimonials', empty: !props.stats.testimonials, title: 'Belum ada testimoni', note: 'Bagian Testimoni di beranda belum tampil', href: '/admin/testimonials' },
+        { page: 'partners', empty: !props.stats.partners, title: 'Belum ada logo partner', note: 'Bagian Partner di beranda belum tampil', href: '/admin/partners' },
+    ]).filter((todo) => todo.empty),
 );
 </script>
