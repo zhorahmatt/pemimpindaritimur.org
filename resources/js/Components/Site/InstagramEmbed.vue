@@ -33,13 +33,42 @@ const props = defineProps({
 const state = ref('waiting');
 const slot = ref(null);
 
-// Instagram often needs ten seconds or more on a slow connection.
-const LOAD_TIMEOUT_MS = 25000;
+const LOAD_TIMEOUT_MS = 20000;
 const MIN_POST_HEIGHT = 120;
+const INSTAGRAM_ORIGIN = /^https:\/\/(www\.)?instagram\.com$/;
 
 let nearView = null;
 let rendered = null;
 let giveUp = null;
+// The height the post last reported for itself, in pixels.
+let measured = 0;
+
+// Instagram's script sizes a new frame from the blockquote it replaces. Ours is empty, so the
+// frame would collapse to nothing until the post happens to report its height a second time.
+// Keep the reported height and put it back once the script has handled the same message.
+function onMessage(event) {
+    if (!INSTAGRAM_ORIGIN.test(event.origin)) return;
+    const frame = slot.value?.querySelector('iframe');
+    if (!frame || event.source !== frame.contentWindow) return;
+
+    let message;
+    try {
+        message = JSON.parse(event.data);
+    } catch {
+        return;
+    }
+
+    const height = message?.type === 'MEASURE' ? Number(message.details?.height) : 0;
+    if (height > 0) measured = height;
+    if (!measured) return;
+
+    // A timer, so this runs after the script's own listener whichever was added first.
+    window.setTimeout(() => {
+        if (frame.isConnected && Number(frame.getAttribute('height')) !== measured) {
+            frame.setAttribute('height', String(measured));
+        }
+    }, 0);
+}
 
 async function start() {
     state.value = 'loading';
@@ -49,9 +78,9 @@ async function start() {
     quote.dataset.instgrmPermalink = props.url;
     quote.dataset.instgrmVersion = '14';
     slot.value.append(quote);
+    window.addEventListener('message', onMessage);
 
-    // Instagram swaps the blockquote for a frame and gives it its height a moment after it loads;
-    // the card leaves once the post takes up real room.
+    // Instagram swaps the blockquote for a frame; the card leaves once the post takes up real room.
     rendered = new ResizeObserver(([entry]) => {
         if (entry.contentRect.height < MIN_POST_HEIGHT) return;
         rendered.disconnect();
@@ -63,6 +92,7 @@ async function start() {
         await renderInstagramEmbeds();
     } catch {
         rendered.disconnect();
+        window.removeEventListener('message', onMessage);
         quote.remove();
         state.value = 'blocked';
         return;
@@ -89,6 +119,7 @@ onMounted(() => {
 onBeforeUnmount(() => {
     nearView?.disconnect();
     rendered?.disconnect();
+    window.removeEventListener('message', onMessage);
     window.clearTimeout(giveUp);
 });
 </script>
