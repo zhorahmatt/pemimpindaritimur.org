@@ -22,6 +22,7 @@ class BlogController extends Controller
         return inertia('User/Blogs/Index', [
             'profile' => $profile,
             'blogs' => $blogs,
+            'search' => is_string($request->q) ? $request->q : '',
         ]);
     }
 

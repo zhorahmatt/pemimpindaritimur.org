@@ -22,6 +22,7 @@ class ActivityController extends Controller
         return inertia('User/Activities/Index', [
             'profile' => $profile,
             'activities' => $activities,
+            'search' => is_string($request->q) ? $request->q : '',
         ]);
     }
 

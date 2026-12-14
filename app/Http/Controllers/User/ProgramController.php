@@ -22,6 +22,7 @@ class ProgramController extends Controller
         return inertia('User/Programs/Index', [
             'profile' => $profile,
             'programs' => $programs,
+            'search' => is_string($request->q) ? $request->q : '',
         ]);
     }
 
