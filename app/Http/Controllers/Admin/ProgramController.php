@@ -11,14 +11,27 @@ class ProgramController extends Controller
 {
     public function index()
     {
-        $programs = Program::when(request()->q, function ($programs) {
-            $programs = $programs->where('title', 'like', '%' . request()->q . '%');
-        })->orderByDesc('is_featured')->latest()->paginate(10);
+        $search = trim((string) request('q', ''));
+        $status = in_array(request('status'), ['published', 'archived'], true) ? request('status') : 'all';
 
-        $programs->appends(['q' => request()->q]);
+        $programs = Program::query()
+            ->select('id', 'title', 'slug', 'phase', 'image', 'status', 'is_featured', 'updated_at')
+            ->when($search !== '', fn ($query) => $query->where('title', 'like', "%{$search}%"))
+            ->when($status !== 'all', fn ($query) => $query->where('status', $status))
+            ->orderByDesc('is_featured')
+            ->latest()
+            ->paginate(10)
+            ->withQueryString();
 
         return inertia('Admin/Programs/Index', [
             'programs' => $programs,
+            // Totals for the status tabs; they do not follow the search.
+            'counts' => [
+                'all'       => Program::count(),
+                'published' => Program::where('status', 'published')->count(),
+                'archived'  => Program::where('status', 'archived')->count(),
+            ],
+            'filters' => ['q' => $search, 'status' => $status],
         ]);
     }
 

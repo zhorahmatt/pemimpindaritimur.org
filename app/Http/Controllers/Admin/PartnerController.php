@@ -19,6 +19,7 @@ class PartnerController extends Controller
 
         return inertia('Admin/Partners/Index', [
             'partners' => $partners,
+            'filters' => ['q' => (string) request('q', '')],
         ]);
     }
 

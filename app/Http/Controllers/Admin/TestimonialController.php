@@ -22,6 +22,7 @@ class TestimonialController extends Controller
 
         return inertia('Admin/Testimonials/Index', [
             'testimonials' => $testimonials,
+            'filters' => ['q' => (string) request('q', '')],
         ]);
     }
 

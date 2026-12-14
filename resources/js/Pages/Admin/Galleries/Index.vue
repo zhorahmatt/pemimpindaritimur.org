@@ -1,370 +1,290 @@
 <template>
-
     <Head>
         <title>Galeri - GLP INDTIM</title>
     </Head>
 
-    <div class="app-main flex-column flex-row-fluid" id="kt_app_main">
-        <div class="d-flex flex-column flex-column-fluid">
-            <div id="kt_app_toolbar" class="app-toolbar py-7 py-lg-8">
-                <div id="kt_app_toolbar_container" class="app-container container-xxl d-flex flex-stack align-items-end">
-                    <div class="page-title d-flex flex-column justify-content-center flex-wrap me-3">
-                        <ol class="breadcrumb text-muted fs-6 fw-semibold mb-3">
-                            <li class="breadcrumb-item pe-3">
-                                <Link href="/admin/dashboard" class="btn-link-myprimary fw-bold pe-3">Dashboard</Link>
-                            </li>
-                            <li class="breadcrumb-item pe-3 text-muted">Galeri</li>
-                        </ol>
-                        <div class="page-heading">
-                            <h1 class="mb-0">Galeri</h1>
-                        </div>
-                    </div>
-                    <button @click="() => { resetForm(); isEditMode = false; openDrawer(); }"
-                        class="btn btn-sm btn-myprimary fs-5 mb-1">
-                        Tambah Gambar
+    <div ref="root" class="adm-page">
+        <PageHead title="Galeri" :description="summary">
+            <template #actions>
+                <button type="button" class="adm-btn adm-btn--primary" @click="openUpload">
+                    <Icon :icon="iconUpload" aria-hidden="true" />
+                    Unggah foto
+                </button>
+            </template>
+        </PageHead>
+
+        <section v-if="!galleries.length" class="adm-list" data-reveal>
+            <EmptyState :icon="iconPhotos" title="Belum ada foto"
+                text="Bagian Galeri di beranda dan halaman Galeri baru tampil setelah ada foto.">
+                <button type="button" class="adm-btn adm-btn--primary" @click="openUpload">
+                    <Icon :icon="iconUpload" aria-hidden="true" />
+                    Unggah foto
+                </button>
+            </EmptyState>
+        </section>
+
+        <TransitionGroup v-else tag="ul" class="adm-grid" :css="false" data-reveal @enter="onTileEnter"
+            @leave="onRowLeave">
+            <li v-for="photo in galleries" :key="photo.id" class="adm-tile" :data-id="photo.id">
+                <button type="button" class="adm-tile__open" @click="openEdit(photo)">
+                    <img :src="storageUrl(photo.image)" :alt="photo.description || 'Foto galeri tanpa deskripsi'"
+                        loading="lazy" @error="$event.target.style.visibility = 'hidden'" />
+                </button>
+                <p class="adm-tile__caption" :class="{ 'is-blank': !photo.description }">
+                    {{ photo.description || 'Tanpa deskripsi' }}
+                </p>
+                <div class="adm-tile__actions">
+                    <button type="button" class="adm-btn adm-btn--icon adm-btn--ghost adm-btn--sm" title="Edit"
+                        @click="openEdit(photo)">
+                        <Icon :icon="iconEdit" aria-hidden="true" />
+                        <span class="adm-sr">Edit foto</span>
+                    </button>
+                    <button type="button" class="adm-btn adm-btn--icon adm-btn--danger-ghost adm-btn--sm" title="Hapus"
+                        @click="askDelete(photo)">
+                        <Icon :icon="iconTrash" aria-hidden="true" />
+                        <span class="adm-sr">Hapus foto</span>
                     </button>
                 </div>
+            </li>
+        </TransitionGroup>
+
+        <!-- Upload: several photos in one go, sent one after another. -->
+        <Modal :open="uploadOpen" title="Unggah foto" size="lg" form :busy="uploading" @close="closeUpload"
+            @submit="upload">
+            <ImageDrop multiple hint="JPG atau PNG, maksimal 10 MB per foto. Boleh pilih beberapa sekaligus."
+                @files="addFiles" />
+
+            <ul v-if="queue.length" class="adm-queue">
+                <li v-for="entry in queue" :key="entry.id" class="adm-queue__row">
+                    <span class="adm-thumb"><img :src="entry.preview" alt="" /></span>
+                    <div class="adm-queue__main">
+                        <input v-model="entry.description" type="text" class="adm-input" maxlength="255"
+                            placeholder="Deskripsi (opsional)" :aria-label="`Deskripsi untuk ${entry.file.name}`"
+                            :disabled="uploading || entry.state === 'done'" />
+                        <span :class="entry.state === 'error' ? 'adm-error' : 'adm-hint'">
+                            {{ entry.state === 'error' ? entry.error : `${entry.file.name} · ${fileSize(entry.file.size)}` }}
+                        </span>
+                    </div>
+                    <span class="adm-queue__state">
+                        <span v-if="entry.state === 'sending'" class="adm-spin" role="img" aria-label="Sedang diunggah"></span>
+                        <Icon v-else-if="entry.state === 'done'" :icon="iconDone" class="is-done" aria-label="Terunggah" />
+                        <button v-else type="button" class="adm-btn adm-btn--icon adm-btn--ghost adm-btn--sm"
+                            :disabled="uploading" @click="removeEntry(entry)">
+                            <Icon :icon="iconRemove" aria-hidden="true" />
+                            <span class="adm-sr">Keluarkan {{ entry.file.name }}</span>
+                        </button>
+                    </span>
+                </li>
+            </ul>
+
+            <template #footer>
+                <button type="button" class="adm-btn adm-btn--line" :disabled="uploading" @click="closeUpload">
+                    Batal
+                </button>
+                <button type="submit" class="adm-btn adm-btn--primary" :disabled="uploading || !pending.length">
+                    <span v-if="uploading" class="adm-spin" aria-hidden="true"></span>
+                    {{ uploadLabel }}
+                </button>
+            </template>
+        </Modal>
+
+        <!-- Edit one photo -->
+        <Modal :open="editOpen" title="Edit foto" form :busy="form.processing" @close="editOpen = false"
+            @submit="saveEdit">
+            <div class="adm-fields">
+                <Field v-slot="field" label="Foto" :error="form.errors.image">
+                    <ImageDrop v-model="form.image" :current="storageUrl(editing?.image)" :id="field.id"
+                        :describedby="field.describedby" :invalid="field.invalid" />
+                </Field>
+                <Field v-slot="field" label="Deskripsi" :error="form.errors.description"
+                    hint="Opsional. Tampil sebagai keterangan foto.">
+                    <textarea v-model="form.description" class="adm-textarea" rows="3" maxlength="255" :id="field.id"
+                        :aria-describedby="field.describedby" :aria-invalid="field.invalid"></textarea>
+                </Field>
             </div>
-            <div id="kt_app_content" class="app-content flex-column-fluid">
-                <div id="kt_app_content_container" class="app-container container-xxl px-0">
-                    <div class="text-center py-10" v-if="galleries.length === 0">
-                        <img src="/assets/media/illustrations/empty.png"
-                            alt="Tidak ada data" class="mh-300px">
-                        <h2 class="text-gray-800 mb-4">Gambar Belum Ada</h2>
-                        <p class="text-gray-600 fs-4">Tidak ditemukan gambar pada galeri saat ini.</p>
-                    </div>
-                    <div v-else>
-                        <div class="masonry-gallery">
-                            <div v-for="(gallery, index) in galleries" :key="index" class="masonry-item">
-                                <div class="d-block overlay position-relative">
-                                    <img :src="`/storage/${gallery.image}`" :alt="gallery.description"
-                                        class="overlay-wrapper rounded-4 w-100" />
-                                    <div class="overlay-layer position-absolute top-0 start-0 w-100 h-100 d-flex gap-3 align-items-center justify-content-center bg-dark bg-opacity-25 rounded-4">
-                                        <button @click.prevent="openLightbox(`/storage/${gallery.image}`)"
-                                            class="p-0 bg-transparent border-0">
-                                            <i class="ri-eye-fill text-white fs-2x"></i>
-                                        </button>
-                                        <button @click="editGallery(gallery)"
-                                            class="p-0 bg-transparent border-0">
-                                            <i class="ri-edit-2-fill text-white fs-2x"></i>
-                                        </button>
-                                        <button @click.prevent="destroy(gallery.id)"
-                                            class="p-0 bg-transparent border-0">
-                                            <i class="ri-delete-bin-fill text-white fs-2x"></i>
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <FsLightbox :toggler="lightboxToggler" :slide="currentIndex" :sources="lightboxSources" />
-                    </div>
-                </div>
-            </div>
-        </div>
-        <form @submit.prevent="submit">
-            <div id="kt_drawer_example_advanced" class="bg-body" data-kt-drawer="true" data-kt-drawer-activate="true"
-                data-kt-drawer-toggle="#kt_drawer_example_advanced_button"
-                data-kt-drawer-close="#kt_drawer_example_advanced_close" data-kt-drawer-name="docs"
-                data-kt-drawer-overlay="true" data-kt-drawer-width="{default:'100%', 'md': '500px'}"
-                data-kt-drawer-direction="end">
-                <div class="card w-100 rounded-0">
-                    <div class="card-header ps-6 pe-3 h-60px border-bottom border-gray-300 h-60px h-lg-70px" style="min-height: unset;">
-                        <div class="card-title">
-                            <h2>{{ isEditMode ? 'Edit Gambar' : 'Tambah Gambar' }}</h2>
-                        </div>
-                        <div class="card-toolbar" id="kt_drawer_example_advanced_close">
-                            <div class="btn btn-sm btn-icon btn-mylighten rounded-pill">
-                                <i class="bi bi-x-lg fs-3"></i>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="card-body bg-light p-6 d-flex flex-column gap-7">
-                        <div class="flex-grow-1">
-                            <div class="card border border-gray-300">
-                                <div class="card-header h-auto p-6 border-bottom border-gray-300"
-                                    style="min-height: unset;">
-                                    <div class="card-title m-0">
-                                        <h3>Data Gambar</h3>
-                                    </div>
-                                </div>
-                                <div class="card-body p-6">
-                                    <div class="mb-5 fv-row">
-                                        <label class="required form-label fs-6">Gambar</label>
-                                        <div id="gallery-dropzone" :key="dropzoneKey"
-                                            class="dropzone border-dashed border-myprimary rounded p-5 text-center">
-                                            <div class="dz-message needsclick flex-column text-center gap-5 p-5">
-                                                <i class="ri-image-add-line text-myprimary fs-3x"></i>
-                                                <div>
-                                                    <h3 class="fs-5 fw-bold text-gray-900 mb-2">Jatuhkan file di sini /
-                                                        klik untuk mengunggah.</h3>
-                                                    <span class="fs-7 fw-semibold text-gray-400">Maksimal 10 MB</span>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div v-if="errors.image" class="text-mydanger mt-2">
-                                            {{ errors . image }}
-                                        </div>
-                                    </div>
-                                    <div class="fv-row">
-                                        <label class="form-label fs-6">Deskripsi</label>
-                                        <textarea class="form-control fs-5" data-kt-autosize="true" rows="5"
-                                            placeholder="Masukkan deskripsi disini..."
-                                            v-model="form.description" :class="{ 'is-invalid': errors.description }">
-                                        </textarea>
-                                        <div v-if="errors.description" class="text-mydanger mt-2">
-                                            {{ errors . description }}
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="d-flex justify-content-end">
-                            <button type="reset" class="btn btn-sm btn-mylight fs-5 me-3"
-                                id="kt_drawer_example_advanced_close">Batal</button>
-                            <button type="submit" id="kt_drawer_submit_button"
-                                class="btn btn-sm btn-myprimary fs-5">
-                                <span class="indicator-label">
-                                    {{ isEditMode ? 'Edit Gambar' : 'Tambah Gambar' }}
-                                </span>
-                                <span class="indicator-progress">
-                                    Mohon Tunggu... <span class="spinner-border spinner-border-sm align-middle ms-2"></span>
-                                </span>
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </form>
+
+            <template #footer>
+                <button type="button" class="adm-btn adm-btn--line" :disabled="form.processing"
+                    @click="editOpen = false">Batal</button>
+                <button type="submit" class="adm-btn adm-btn--primary" :disabled="form.processing">
+                    <span v-if="form.processing" class="adm-spin" aria-hidden="true"></span>
+                    {{ form.processing ? 'Menyimpan…' : 'Simpan perubahan' }}
+                </button>
+            </template>
+        </Modal>
+
+        <ConfirmDelete :open="confirmOpen" title="Hapus foto?" :name="doomed?.description ?? ''"
+            fallback="Foto ini akan dihapus permanen dari galeri." :with-file="false" :thumb="storageUrl(doomed?.image)"
+            :busy="deleting" @close="confirmOpen = false" @confirm="destroy" />
     </div>
 </template>
 
 <script>
-    import LayoutAdmin from '../../../Layouts/Admin.vue';
-    import { Head, Link, router } from '@inertiajs/vue3';
-    import { reactive, ref, nextTick, watch } from 'vue';
-    import Dropzone from 'dropzone';
-    import Swal from 'sweetalert2';
-    import FsLightbox from "fslightbox-vue";
+import LayoutAdmin from '../../../Layouts/Admin.vue';
 
-    export default {
-        layout: LayoutAdmin,
-
-        components: {
-            Head,
-            Link,
-            FsLightbox,
-        },
-
-        props: {
-            errors: Object,
-            galleries: Object,  
-        },
-
-        data() {
-            return {
-                lightboxToggler: false,
-                lightboxSources: [],
-            };
-        },
-
-        methods: {
-            openLightbox(clickedImageUrl) {
-                this.lightboxSources = this.galleries.map(p => `/storage/${p.image}`);
-                this.currentIndex = this.lightboxSources.indexOf(clickedImageUrl) + 1;
-                this.lightboxToggler = !this.lightboxToggler;
-            },
-        },
-
-        setup() {
-            const dropzoneRef = ref(null);
-            const dropzoneKey = ref(Date.now());
-
-            const openDrawer = async () => {
-                dropzoneKey.value = Date.now();
-                await nextTick();
-
-                const drawerEl = document.querySelector('#kt_drawer_example_advanced');
-                if (drawerEl && window.KTDrawer) {
-                    const drawer = KTDrawer.getInstance(drawerEl) || new KTDrawer(drawerEl);
-                    drawer.show();
-                }
-            };
-
-            const form = reactive({
-                image: null,
-                description: '',
-            });
-
-            const editing = ref(null);
-            const isEditMode = ref(false);
-
-            const resetForm = () => {
-                form.image = null;
-                form.description = '';
-
-                isEditMode.value = false;
-                editing.value = null;
-
-                if (dropzoneRef.value) {
-                    dropzoneRef.value.removeAllFiles(true);
-                }
-
-                const drawerCloseBtn = document.querySelector('#kt_drawer_example_advanced_close');
-                if (drawerCloseBtn) drawerCloseBtn.click();
-            };
-
-            const submit = () => {
-                const submitBtn = document.querySelector('#kt_drawer_submit_button');
-                if (submitBtn) {
-                    submitBtn.setAttribute('data-kt-indicator', 'on');
-                    submitBtn.setAttribute('disabled', true);
-                }
-
-                const payload = new FormData();
-                payload.append('description', form.description);
-                if (form.image && (form.image instanceof File || form.image instanceof Blob)) {
-                    payload.append('image', form.image);
-                }
-
-                const cleanup = () => {
-                    if (submitBtn) {
-                        submitBtn.removeAttribute('data-kt-indicator');
-                        submitBtn.removeAttribute('disabled');
-                    }
-                };
-
-                if (isEditMode.value && editing.value) {
-                    payload.append('_method', 'PUT');
-                    router.post(`/admin/galleries/${editing.value.id}`, payload, {
-                        onSuccess: () => {
-                            Swal.fire({
-                                icon: 'success',
-                                title: 'Berhasil!',
-                                text: 'Data Galeri Berhasil Diperbarui!',
-                                timer: 2000,
-                                timerProgressBar: true,
-                                showConfirmButton: false,
-                                customClass: {
-                                    popup: 'swal-custom-icon',
-                                }
-                            });
-                            resetForm();
-                        },
-                        onFinish: cleanup
-                    });
-                } else {
-                    router.post('/admin/galleries', payload, {
-                        onSuccess: () => {
-                            Swal.fire({
-                                icon: 'success',
-                                title: 'Berhasil!',
-                                text: 'Data Galeri Berhasil Disimpan!',
-                                timer: 2000,
-                                timerProgressBar: true,
-                                showConfirmButton: false,
-                                customClass: {
-                                    popup: 'swal-custom-icon',
-                                }
-                            });
-                            resetForm();
-                        },
-                        onFinish: cleanup
-                    });
-                }
-            };
-
-            const editGallery = (gallery) => {
-                isEditMode.value = true;
-                editing.value = gallery;
-
-                form.image = null;
-                form.description = gallery.description;
-
-                openDrawer();
-            };
-
-            const destroy = (id) => {
-                Swal.fire({
-                    icon: 'warning',
-                    title: 'Apakah Anda yakin?',
-                    text: "Anda tidak akan dapat mengembalikan ini!",
-                    showCancelButton: true,
-                    confirmButtonText: "Hapus",
-                    cancelButtonText: "Batal",
-                    customClass: {
-                        popup: 'swal-custom-icon',
-                        confirmButton: "btn btn-sm btn-myprimary",
-                        cancelButton: "btn btn-sm btn-mydanger"
-                    }
-                }).then((result) => {
-                    if (result.isConfirmed) {
-                        router.delete(`/admin/galleries/${id}`);
-                        Swal.fire({
-                            icon: 'success',
-                            title: 'Dihapus!',
-                            text: 'Data Galeri Berhasil Dihapus!',
-                            timer: 2000,
-                            timerProgressBar: true,
-                            showConfirmButton: false,
-                            customClass: {
-                                popup: 'swal-custom-icon',
-                            }
-                        });
-                    }
-                })
-            };
-
-            
-            watch(dropzoneKey, () => {
-                nextTick(() => {
-                    const dz = new Dropzone('#gallery-dropzone', {
-                        url: '/',
-                        paramName: 'image',
-                        maxFiles: 1,
-                        maxFilesize: 10,
-                        acceptedFiles: 'image/jpeg,image/png',
-                        autoProcessQueue: false,
-                        addRemoveLinks: true,
-                        dictRemoveFile: 'Hapus',
-                        init: function() {
-                            this.on('addedfile', function(file) {
-                                form.image = file;
-                            });
-
-                            this.on('removedfile', function() {
-                                form.image = null;
-                            });
-
-                            dropzoneRef.value = this;
-
-                            if (isEditMode.value && editing.value?.image) {
-                                const mockFile = {
-                                    name: editing.value.image.split('/').pop(),
-                                };
-                                this.emit('addedfile', mockFile);
-                                this.emit('thumbnail', mockFile, `/storage/${editing.value.image}`);
-                                this.emit('complete', mockFile);
-                                mockFile.previewElement.classList.add('dz-success', 'dz-complete');
-                            }
-                        },
-                    });
-                });
-            });
-
-            return {
-                form,
-                submit,
-                destroy,
-                resetForm,
-                editGallery,
-                isEditMode,
-                openDrawer,
-                dropzoneKey,
-            }
-        }
-    }
+export default {
+    layout: LayoutAdmin,
+};
 </script>
 
-<style>
+<script setup>
+import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue';
+import { Head, router, useForm } from '@inertiajs/vue3';
+import { Icon } from '@iconify/vue';
+import iconUpload from '@iconify-icons/solar/upload-minimalistic-linear';
+import iconPhotos from '@iconify-icons/solar/gallery-wide-linear';
+import iconEdit from '@iconify-icons/solar/pen-2-linear';
+import iconTrash from '@iconify-icons/solar/trash-bin-minimalistic-linear';
+import iconDone from '@iconify-icons/solar/check-circle-bold';
+import iconRemove from '@iconify-icons/solar/close-circle-linear';
+import PageHead from '../../../Components/Admin/PageHead.vue';
+import EmptyState from '../../../Components/Admin/EmptyState.vue';
+import Modal from '../../../Components/Admin/Modal.vue';
+import Field from '../../../Components/Admin/Field.vue';
+import ImageDrop from '../../../Components/Admin/ImageDrop.vue';
+import ConfirmDelete from '../../../Components/Admin/ConfirmDelete.vue';
+import { fileSize, storageUrl } from '../../../lib/adminFormat';
+import { popIn, popOut, revealPage } from '../../../lib/adminMotion';
+import { useDelete } from '../../../lib/adminList';
+import { toast } from '../../../lib/toast';
 
-</style>
+const PATH = '/admin/galleries';
+
+const props = defineProps({
+    // Every photo, newest first: { id, image, description }
+    galleries: { type: Array, required: true },
+});
+
+const root = ref(null);
+const summary = computed(() => (props.galleries.length ? `${props.galleries.length} foto · tampil di beranda dan halaman Galeri` : 'Foto kegiatan yayasan.'));
+
+const { doomed, confirmOpen, deleting, askDelete, destroy, onRowLeave } = useDelete((photo) => `${PATH}/${photo.id}`, 'Foto dihapus', popOut);
+
+// New tiles pop in, but not the ones that are there when the page opens.
+let mounted = false;
+const onTileEnter = (el, done) => (mounted ? popIn(el, done) : done());
+
+// Upload queue: [{ id, file, preview, description, state: 'waiting' | 'sending' | 'done' | 'error', error }]
+const uploadOpen = ref(false);
+const uploading = ref(false);
+const queue = reactive([]);
+let nextEntryId = 1;
+
+const pending = computed(() => queue.filter((entry) => entry.state === 'waiting' || entry.state === 'error'));
+const uploadLabel = computed(() => {
+    if (uploading.value) {
+        const sent = queue.filter((entry) => entry.state === 'done').length;
+        return `Mengunggah ${Math.min(sent + 1, queue.length)} dari ${queue.length}…`;
+    }
+    return pending.value.length > 1 ? `Unggah ${pending.value.length} foto` : 'Unggah foto';
+});
+
+const clearQueue = () => {
+    queue.forEach((entry) => URL.revokeObjectURL(entry.preview));
+    queue.splice(0);
+};
+
+const openUpload = () => {
+    clearQueue();
+    uploadOpen.value = true;
+};
+
+const closeUpload = () => {
+    uploadOpen.value = false;
+};
+
+const addFiles = (files) => {
+    files.forEach((file) => {
+        queue.push({ id: nextEntryId++, file, preview: URL.createObjectURL(file), description: '', state: 'waiting', error: '' });
+    });
+};
+
+const removeEntry = (entry) => {
+    URL.revokeObjectURL(entry.preview);
+    queue.splice(queue.indexOf(entry), 1);
+};
+
+// One request per photo: the server stores a single image per call.
+const send = (entry) =>
+    new Promise((resolve) => {
+        const data = new FormData();
+        data.append('image', entry.file);
+        if (entry.description.trim()) data.append('description', entry.description.trim());
+
+        entry.state = 'sending';
+        router.post(PATH, data, {
+            preserveState: true,
+            preserveScroll: true,
+            onSuccess: () => {
+                entry.state = 'done';
+                resolve(true);
+            },
+            onError: (errors) => {
+                entry.state = 'error';
+                entry.error = errors.image ?? errors.description ?? 'Gagal diunggah.';
+                resolve(false);
+            },
+        });
+    });
+
+const upload = async () => {
+    if (uploading.value || !pending.value.length) return;
+    uploading.value = true;
+
+    let sent = 0;
+    for (const entry of [...pending.value]) {
+        if (await send(entry)) sent += 1;
+    }
+    uploading.value = false;
+
+    const failed = queue.filter((entry) => entry.state === 'error').length;
+    if (sent) toast(sent > 1 ? `${sent} foto diunggah` : 'Foto diunggah');
+    if (failed) {
+        toast.error(`${failed} foto gagal diunggah.`);
+    } else {
+        closeUpload();
+    }
+};
+
+// Edit one photo
+const editOpen = ref(false);
+const editing = ref(null);
+const form = useForm({ image: null, description: '' });
+
+const openEdit = (photo) => {
+    editing.value = photo;
+    form.defaults({ image: null, description: photo.description ?? '' });
+    form.reset();
+    form.clearErrors();
+    editOpen.value = true;
+};
+
+const saveEdit = () => {
+    if (form.processing) return;
+    form
+        .transform((data) => {
+            const payload = { description: data.description ?? '', _method: 'PUT' };
+            if (data.image) payload.image = data.image;
+            return payload;
+        })
+        .post(`${PATH}/${editing.value.id}`, {
+            forceFormData: true,
+            preserveState: true,
+            preserveScroll: true,
+            onSuccess: () => {
+                editOpen.value = false;
+                toast('Foto diperbarui');
+            },
+        });
+};
+
+let finishReveal = () => {};
+onMounted(() => {
+    finishReveal = revealPage(root.value);
+    mounted = true;
+});
+onBeforeUnmount(() => {
+    finishReveal();
+    clearQueue();
+});
+</script>

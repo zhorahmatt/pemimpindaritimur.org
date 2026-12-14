@@ -1,406 +1,224 @@
 <template>
-
     <Head>
-        <title>Partner - GLP INDTIM</title>
+        <title>Logo Partner - GLP INDTIM</title>
     </Head>
 
-    <div class="app-main flex-column flex-row-fluid" id="kt_app_main">
-        <div class="d-flex flex-column flex-column-fluid">
-            <div id="kt_app_toolbar" class="app-toolbar py-7 py-lg-8">
-                <div id="kt_app_toolbar_container" class="app-container container-xxl d-flex flex-stack">
-                    <div class="page-title d-flex flex-column justify-content-center flex-wrap me-3">
-                        <ol class="breadcrumb text-muted fs-6 fw-semibold mb-3">
-                            <li class="breadcrumb-item pe-3">
-                                <Link href="/admin/dashboard" class="btn-link-myprimary fw-bold pe-3">Dashboard</Link>
-                            </li>
-                            <li class="breadcrumb-item pe-3 text-muted">Partner</li>
-                        </ol>
-                        <div class="page-heading">
-                            <h1 class="mb-0">Partner</h1>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div id="kt_app_content" class="app-content flex-column-fluid">
-                <div id="kt_app_content_container" class="app-container container-xxl px-0">
-                    <div class="card border border-gray-300">
-                        <div class="card-header border-0 py-5 px-6 d-flex flex-wrap gap-3">
-                            <form @submit.prevent="handleSearch"
-                                class="d-flex align-items-center position-relative my-1 flex-grow-1 flex-sm-grow-0 w-100 w-sm-300px">
-                                <i class="bi bi-search position-absolute ms-5 fs-4"></i>
-                                <input type="text" class="form-control form-control-solid ps-13 fs-5"
-                                    placeholder="Cari partner disini..." v-model="search" />
-                            </form>
-                            <div class="card-toolbar m-0 flex-grow-1 flex-sm-grow-0">
-                                <button @click="() => { resetForm(); isEditMode = false; openDrawer(); }"
-                                    class="d-flex align-items-center justify-content-center btn btn-sm btn-myprimary fs-5 w-100">
-                                    Tambah Partner
-                                </button>
-                            </div>
-                        </div>
-                        <div class="card-body p-0">
-                            <div class="table-responsive">
-                                <table id="kt_datatable_horizontal_scroll"
-                                    class="table align-middle table-row-bordered fs-5 gy-5 border-bottom border-gray-300 mb-0">
-                                    <thead>
-                                        <tr class="text-start text-gray-600 fw-bold fs-7 text-uppercase gs-0">
-                                            <th class="w-20px ps-6 pe-5 bg-secondary" style="letter-spacing: 0.04em;">#</th>
-                                            <th class="bg-secondary min-w-150px" style="letter-spacing: 0.04em;">Logo</th>
-                                            <th class="bg-secondary min-w-150px" style="letter-spacing: 0.04em;">Nama</th>
-                                            <th class="bg-secondary min-w-200px" style="letter-spacing: 0.04em;">Link</th>
-                                            <th class="bg-secondary pe-6 min-w-125px" style="letter-spacing: 0.04em;"></th>
-                                        </tr>
-                                    </thead>
-                                    <tbody class="fw-semibold text-gray-600">
-                                        <tr v-if="partners.data.length === 0">
-                                            <td colspan="5" class="text-center py-10">
-                                                <img src="/assets/media/illustrations/empty.png"
-                                                    alt="Tidak ada data" class="mh-300px">
-                                                <h2 class="text-gray-800 mb-4">Partner Tidak Ditemukan</h2>
-                                                <p class="text-gray-600 fs-4">Belum ada partner atau pencarian tidak sesuai.</p>
-                                            </td>
-                                        </tr>
-                                        <tr v-else v-for="(partner, index) in partners.data" :key="index">
-                                            <td class="ps-6">
-                                                {{ ++index + (partners . current_page - 1) * partners . per_page }}
-                                            </td>
-                                            <td>
-                                                <img class="h-30px" :src="`/storage/${partner.logo}`" alt="Logo Partner">
-                                            </td>
-                                            <td class="text-dark fw-bold">{{ partner . name }}</td>
-                                            <td class="mw-200px text-truncate">
-                                                <a :href="partner.link" target="_blank" class="btn-link-myprimary" >
-                                                    {{ partner . link }}
-                                                </a>
-                                            </td>
-                                            <td class="text-end pe-6">
-                                                <button @click="editPartner(partner)"
-                                                    class="btn btn-sm btn-icon btn-mysecondary me-2">
-                                                    <i class="ri-edit-2-fill fs-3"></i></button>
-                                                <button @click.prevent="destroy(partner.id)"
-                                                    class="btn btn-sm btn-icon btn-mydanger">
-                                                    <i class="ri-delete-bin-fill fs-3"></i></button>
-                                            </td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            </div>
-                            <Pagination :links="partners.links" align="end" class="py-5 px-6" />
-                        </div>
-                    </div>
-                </div>
-            </div>
+    <div ref="root" class="adm-page">
+        <PageHead title="Logo Partner" :description="summary">
+            <template #actions>
+                <button type="button" class="adm-btn adm-btn--primary" @click="openCreate">
+                    <Icon :icon="iconAdd" aria-hidden="true" />
+                    Tambah partner
+                </button>
+            </template>
+        </PageHead>
+
+        <div v-if="partners.total > 0 || filters.q" class="adm-toolbar" data-reveal>
+            <SearchBox v-model="search" placeholder="Cari nama partner…" />
         </div>
-        <form @submit.prevent="submit">
-            <div id="kt_drawer_example_advanced" class="bg-body" data-kt-drawer="true" data-kt-drawer-activate="true"
-                data-kt-drawer-toggle="#kt_drawer_example_advanced_button"
-                data-kt-drawer-close="#kt_drawer_example_advanced_close" data-kt-drawer-name="docs"
-                data-kt-drawer-overlay="true" data-kt-drawer-width="{default:'100%', 'md': '500px'}"
-                data-kt-drawer-direction="end">
-                <div class="card w-100 rounded-0">
-                    <div class="card-header ps-6 pe-3 h-60px border-bottom border-gray-300 h-60px h-lg-70px" style="min-height: unset;">
-                        <div class="card-title">
-                            <h2>{{ isEditMode ? 'Edit Partner' : 'Tambah Partner' }}</h2>
+
+        <section class="adm-list" :class="{ 'is-busy': loading }" data-reveal aria-label="Daftar partner"
+            :aria-busy="loading">
+            <EmptyState v-if="!partners.data.length && filters.q" :icon="iconSearch" title="Tidak ada hasil"
+                :text="`Tidak ada partner dengan nama “${filters.q}”.`">
+                <button type="button" class="adm-btn adm-btn--line" @click="search = ''">Tampilkan semua</button>
+            </EmptyState>
+
+            <EmptyState v-else-if="!partners.data.length" :icon="iconPartner" title="Belum ada partner"
+                text="Deretan logo mitra di beranda baru tampil setelah ada minimal satu partner.">
+                <button type="button" class="adm-btn adm-btn--primary" @click="openCreate">
+                    <Icon :icon="iconAdd" aria-hidden="true" />
+                    Tambah partner
+                </button>
+            </EmptyState>
+
+            <template v-else>
+                <TransitionGroup tag="ul" :css="false" @leave="onRowLeave">
+                    <li v-for="item in partners.data" :key="item.id" class="adm-item" :data-id="item.id" data-reveal-row>
+                        <Thumb :src="storageUrl(item.logo)" variant="logo" :icon="iconPartner" />
+
+                        <div class="adm-item__main">
+                            <span class="adm-item__title">{{ item.name }}</span>
+                            <p class="adm-item__meta">
+                                <a :href="item.link" target="_blank" rel="noopener">{{ item.link }}</a>
+                            </p>
                         </div>
-                        <div class="card-toolbar" id="kt_drawer_example_advanced_close">
-                            <div class="btn btn-sm btn-icon btn-mylighten rounded-pill">
-                                <i class="bi bi-x-lg fs-3"></i>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="card-body bg-light p-6 d-flex flex-column gap-7">
-                        <div class="flex-grow-1">
-                            <div class="card border border-gray-300">
-                                <div class="card-header h-auto p-6 border-bottom border-gray-300"
-                                    style="min-height: unset;">
-                                    <div class="card-title m-0">
-                                        <h3>Data Partner</h3>
-                                    </div>
-                                </div>
-                                <div class="card-body p-6">
-                                    <div class="mb-5 fv-row">
-                                        <label class="required form-label fs-6">Logo</label>
-                                        <div id="partner-dropzone" :key="dropzoneKey"
-                                            class="dropzone border-dashed border-myprimary rounded p-5 text-center">
-                                            <div class="dz-message needsclick flex-column text-center gap-5 p-5">
-                                                <i class="ri-image-add-line text-myprimary fs-3x"></i>
-                                                <div>
-                                                    <h3 class="fs-5 fw-bold text-gray-900 mb-2">Jatuhkan file di sini /
-                                                        klik untuk mengunggah.</h3>
-                                                    <span class="fs-7 fw-semibold text-gray-400">Maksimal 10 MB</span>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div v-if="errors.logo" class="text-mydanger mt-2">
-                                            {{ errors . logo }}
-                                        </div>
-                                    </div>
-                                    <div class="mb-5 fv-row">
-                                        <label class="required form-label fs-6">Nama</label>
-                                        <input type="text" class="form-control fs-5" v-model="form.name"
-                                            required placeholder="Masukkan nama disini..."
-                                            :class="{ 'is-invalid': errors.name }" />
-                                        <div v-if="errors.name" class="text-mydanger mt-2">
-                                            {{ errors . name }}
-                                        </div>
-                                    </div>
-                                    <div class="fv-row">
-                                        <label class="required form-label fs-6">Link Website / Sosmed</label>
-                                        <input type="text" class="form-control fs-5" v-model="form.link"
-                                            required placeholder="Masukkan link website / sosmed disini..."
-                                            :class="{ 'is-invalid': errors.link }" />
-                                        <div v-if="errors.link" class="text-mydanger mt-2">
-                                            {{ errors . link }}
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="d-flex justify-content-end">
-                            <button type="reset" class="btn btn-sm btn-mylight fs-5 me-3"
-                                id="kt_drawer_example_advanced_close">Batal</button>
-                            <button type="submit" id="kt_drawer_submit_button"
-                                class="btn btn-sm btn-myprimary fs-5">
-                                <span class="indicator-label">
-                                    {{ isEditMode ? 'Edit Partner' : 'Tambah Partner' }}
-                                </span>
-                                <span class="indicator-progress">
-                                    Mohon Tunggu... <span class="spinner-border spinner-border-sm align-middle ms-2"></span>
-                                </span>
+
+                        <div class="adm-item__actions">
+                            <button type="button" class="adm-btn adm-btn--line adm-btn--sm" @click="openEdit(item)">
+                                <Icon :icon="iconEdit" aria-hidden="true" />
+                                Edit
+                                <span class="adm-sr">partner {{ item.name }}</span>
+                            </button>
+                            <button type="button" class="adm-btn adm-btn--icon adm-btn--danger-ghost adm-btn--sm"
+                                title="Hapus" @click="askDelete(item)">
+                                <Icon :icon="iconTrash" aria-hidden="true" />
+                                <span class="adm-sr">Hapus partner {{ item.name }}</span>
                             </button>
                         </div>
+                    </li>
+                </TransitionGroup>
+                <Pager :paginator="partners" />
+            </template>
+        </section>
+
+        <Modal :open="formOpen" :title="editing ? 'Edit partner' : 'Tambah partner'" form :busy="form.processing"
+            @close="formOpen = false" @submit="submit">
+            <div class="adm-fields">
+                <Field v-slot="field" label="Logo" required :error="form.errors.logo">
+                    <ImageDrop v-model="form.logo" :current="storageUrl(editing?.logo)" ratio="5 / 2" fit="contain"
+                        :id="field.id" :describedby="field.describedby" :invalid="field.invalid"
+                        hint="JPG atau PNG, maksimal 10 MB. Latar putih atau transparan paling rapi." />
+                </Field>
+
+                <Field v-slot="field" label="Nama" required :error="form.errors.name">
+                    <input v-model="form.name" type="text" class="adm-input" maxlength="255" autocomplete="off"
+                        :id="field.id" :aria-describedby="field.describedby" :aria-invalid="field.invalid" />
+                </Field>
+
+                <Field v-slot="field" label="Tautan" required :error="form.errors.link"
+                    hint="Situs web atau media sosial partner.">
+                    <div class="adm-affix">
+                        <span class="adm-affix__lead"><Icon :icon="iconLink" aria-hidden="true" /></span>
+                        <input v-model="form.link" type="url" inputmode="url" class="adm-input" maxlength="255"
+                            autocomplete="off" placeholder="https://" :id="field.id"
+                            :aria-describedby="field.describedby" :aria-invalid="field.invalid" />
                     </div>
-                </div>
+                </Field>
             </div>
-        </form>
+
+            <template #footer>
+                <button type="button" class="adm-btn adm-btn--line" :disabled="form.processing"
+                    @click="formOpen = false">Batal</button>
+                <button type="submit" class="adm-btn adm-btn--primary" :disabled="form.processing">
+                    <span v-if="form.processing" class="adm-spin" aria-hidden="true"></span>
+                    {{ form.processing ? 'Menyimpan…' : editing ? 'Simpan perubahan' : 'Simpan partner' }}
+                </button>
+            </template>
+        </Modal>
+
+        <ConfirmDelete :open="confirmOpen" title="Hapus partner?" :name="doomed?.name" :thumb="storageUrl(doomed?.logo)"
+            thumb-variant="logo" :busy="deleting" @close="confirmOpen = false" @confirm="destroy" />
     </div>
 </template>
 
 <script>
-    import LayoutAdmin from '../../../Layouts/Admin.vue';
-    import Pagination from '../../../Components/Pagination.vue';
-    import { Head, Link, router } from '@inertiajs/vue3';
-    import { reactive, ref, nextTick, watch } from 'vue';
-    import Dropzone from 'dropzone';
-    import Swal from 'sweetalert2';
+import LayoutAdmin from '../../../Layouts/Admin.vue';
 
-    export default {
-        layout: LayoutAdmin,
-
-        components: {
-            Head,
-            Link,
-            Pagination
-        },
-
-        props: {
-            errors: Object,
-            partners: Object,
-        },
-
-        setup() {
-            const search = ref('' || (new URL(document.location)).searchParams.get('q'));
-
-            const handleSearch = () => {
-                router.get('/admin/partners', {
-                    q: search.value,
-                });
-            }
-
-            const dropzoneRef = ref(null);
-            const dropzoneKey = ref(Date.now());
-
-            const openDrawer = async () => {
-                dropzoneKey.value = Date.now();
-                await nextTick();
-
-                const drawerEl = document.querySelector('#kt_drawer_example_advanced');
-                if (drawerEl && window.KTDrawer) {
-                    const drawer = KTDrawer.getInstance(drawerEl) || new KTDrawer(drawerEl);
-                    drawer.show();
-                }
-            };
-
-            const form = reactive({
-                name: '',
-                logo: null,
-                link: '',
-            });
-
-            const editing = ref(null);
-            const isEditMode = ref(false);
-
-            const resetForm = () => {
-                form.name = '';
-                form.logo = null;
-                form.link = '';
-
-                isEditMode.value = false;
-                editing.value = null;
-
-                if (dropzoneRef.value) {
-                    dropzoneRef.value.removeAllFiles(true);
-                }
-
-                const drawerCloseBtn = document.querySelector('#kt_drawer_example_advanced_close');
-                if (drawerCloseBtn) drawerCloseBtn.click();
-            };
-
-            const submit = () => {
-                const submitBtn = document.querySelector('#kt_drawer_submit_button');
-                if (submitBtn) {
-                    submitBtn.setAttribute('data-kt-indicator', 'on');
-                    submitBtn.setAttribute('disabled', true);
-                }
-
-                const payload = new FormData();
-                payload.append('name', form.name);
-                payload.append('link', form.link);
-                if (form.logo && (form.logo instanceof File || form.logo instanceof Blob)) {
-                    payload.append('logo', form.logo);
-                }
-
-                const cleanup = () => {
-                    if (submitBtn) {
-                        submitBtn.removeAttribute('data-kt-indicator');
-                        submitBtn.removeAttribute('disabled');
-                    }
-                };
-
-                if (isEditMode.value && editing.value) {
-                    payload.append('_method', 'PUT');
-                    router.post(`/admin/partners/${editing.value.id}`, payload, {
-                        onSuccess: () => {
-                            Swal.fire({
-                                icon: 'success',
-                                title: 'Berhasil!',
-                                text: 'Data Partner Berhasil Diperbarui!',
-                                timer: 2000,
-                                timerProgressBar: true,
-                                showConfirmButton: false,
-                                customClass: {
-                                    popup: 'swal-custom-icon',
-                                }
-                            });
-                            resetForm();
-                        },
-                        onFinish: cleanup
-                    });
-                } else {
-                    router.post('/admin/partners', payload, {
-                        onSuccess: () => {
-                            Swal.fire({
-                                icon: 'success',
-                                title: 'Berhasil!',
-                                text: 'Data Partner Berhasil Disimpan!',
-                                timer: 2000,
-                                timerProgressBar: true,
-                                showConfirmButton: false,
-                                customClass: {
-                                    popup: 'swal-custom-icon',
-                                }
-                            });
-                            resetForm();
-                        },
-                        onFinish: cleanup
-                    });
-                }
-            };
-
-            const editPartner = (partner) => {
-                isEditMode.value = true;
-                editing.value = partner;
-
-                form.name = partner.name;
-                form.logo = null;
-                form.link = partner.link;
-
-                openDrawer();
-            };
-
-            const destroy = (id) => {
-                Swal.fire({
-                    icon: 'warning',
-                    title: 'Apakah Anda yakin?',
-                    text: "Anda tidak akan dapat mengembalikan ini!",
-                    showCancelButton: true,
-                    confirmButtonText: "Hapus",
-                    cancelButtonText: "Batal",
-                    customClass: {
-                        popup: 'swal-custom-icon',
-                        confirmButton: "btn btn-sm btn-myprimary",
-                        cancelButton: "btn btn-sm btn-mydanger"
-                    }
-                }).then((result) => {
-                    if (result.isConfirmed) {
-                        router.delete(`/admin/partners/${id}`);
-                        Swal.fire({
-                            icon: 'success',
-                            title: 'Dihapus!',
-                            text: 'Data Partner Berhasil Dihapus!',
-                            timer: 2000,
-                            timerProgressBar: true,
-                            showConfirmButton: false,
-                            customClass: {
-                                popup: 'swal-custom-icon',
-                            },
-                        });
-                    }
-                });
-            };
-
-            watch(dropzoneKey, () => {
-                nextTick(() => {
-                    const dz = new Dropzone('#partner-dropzone', {
-                        url: '/',
-                        paramName: 'logo',
-                        maxFiles: 1,
-                        maxFilesize: 10,
-                        acceptedFiles: 'image/jpeg,image/png',
-                        autoProcessQueue: false,
-                        addRemoveLinks: true,
-                        dictRemoveFile: 'Hapus',
-                        init: function() {
-                            this.on('addedfile', function(file) {
-                                form.logo = file;
-                            });
-
-                            this.on('removedfile', function() {
-                                form.logo = null;
-                            });
-
-                            dropzoneRef.value = this;
-
-                            if (isEditMode.value && editing.value?.logo) {
-                                const mockFile = {
-                                    name: editing.value.logo.split('/').pop(),
-                                };
-                                this.emit('addedfile', mockFile);
-                                this.emit('thumbnail', mockFile, `/storage/${editing.value.logo}`);
-                                this.emit('complete', mockFile);
-                                mockFile.previewElement.classList.add('dz-success', 'dz-complete');
-                            }
-                        },
-                    });
-                });
-            });
-
-            return {
-                search,
-                handleSearch,
-                form,
-                submit,
-                destroy,
-                resetForm,
-                editPartner,
-                isEditMode,
-                openDrawer,
-                dropzoneKey,
-            };
-        },
-    };
+export default {
+    layout: LayoutAdmin,
+};
 </script>
 
-<style>
+<script setup>
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { Head, useForm } from '@inertiajs/vue3';
+import { Icon } from '@iconify/vue';
+import iconAdd from '@iconify-icons/solar/add-circle-linear';
+import iconSearch from '@iconify-icons/solar/magnifer-linear';
+import iconPartner from '@iconify-icons/solar/medal-ribbon-star-linear';
+import iconLink from '@iconify-icons/solar/link-linear';
+import iconEdit from '@iconify-icons/solar/pen-2-linear';
+import iconTrash from '@iconify-icons/solar/trash-bin-minimalistic-linear';
+import PageHead from '../../../Components/Admin/PageHead.vue';
+import SearchBox from '../../../Components/Admin/SearchBox.vue';
+import EmptyState from '../../../Components/Admin/EmptyState.vue';
+import Thumb from '../../../Components/Admin/Thumb.vue';
+import Pager from '../../../Components/Admin/Pager.vue';
+import Modal from '../../../Components/Admin/Modal.vue';
+import Field from '../../../Components/Admin/Field.vue';
+import ImageDrop from '../../../Components/Admin/ImageDrop.vue';
+import ConfirmDelete from '../../../Components/Admin/ConfirmDelete.vue';
+import { storageUrl } from '../../../lib/adminFormat';
+import { revealPage } from '../../../lib/adminMotion';
+import { useDelete, useLiveSearch } from '../../../lib/adminList';
+import { toast } from '../../../lib/toast';
 
-</style>
+const PATH = '/admin/partners';
+
+const props = defineProps({
+    // Laravel paginator
+    partners: { type: Object, required: true },
+    // { q }
+    filters: { type: Object, required: true },
+});
+
+const root = ref(null);
+const summary = computed(() => (props.partners.total ? `${props.partners.total} partner · tampil di beranda` : 'Logo mitra yang mendukung yayasan.'));
+
+const { search, loading } = useLiveSearch((term) => (term ? `${PATH}?q=${encodeURIComponent(term)}` : PATH), () => props.filters.q);
+
+const { doomed, confirmOpen, deleting, askDelete, destroy, onRowLeave } = useDelete((item) => `${PATH}/${item.id}`, 'Partner dihapus');
+
+// Add / edit dialog
+const formOpen = ref(false);
+const editing = ref(null);
+const form = useForm({ name: '', logo: null, link: '' });
+
+const fill = (item) => {
+    form.defaults({ name: item?.name ?? '', logo: null, link: item?.link ?? '' });
+    form.reset();
+    form.clearErrors();
+};
+
+const openCreate = () => {
+    editing.value = null;
+    fill(null);
+    formOpen.value = true;
+};
+
+const openEdit = (item) => {
+    editing.value = item;
+    fill(item);
+    formOpen.value = true;
+};
+
+for (const field of ['name', 'logo', 'link']) {
+    watch(
+        () => form[field],
+        () => {
+            if (form.errors[field]) form.clearErrors(field);
+        },
+    );
+}
+
+const validate = () => {
+    const errors = {};
+    if (!editing.value && !form.logo) errors.logo = 'Logo wajib diunggah.';
+    if (!form.name.trim()) errors.name = 'Nama wajib diisi.';
+    if (!form.link.trim()) errors.link = 'Tautan wajib diisi.';
+
+    form.clearErrors();
+    if (!Object.keys(errors).length) return true;
+    form.setError(errors);
+    return false;
+};
+
+const submit = () => {
+    if (form.processing || !validate()) return;
+    const target = editing.value;
+
+    form
+        .transform((data) => {
+            const payload = { ...data };
+            if (!payload.logo) delete payload.logo;
+            if (target) payload._method = 'PUT';
+            return payload;
+        })
+        .post(target ? `${PATH}/${target.id}` : PATH, {
+            forceFormData: true,
+            preserveState: true,
+            preserveScroll: true,
+            onSuccess: () => {
+                formOpen.value = false;
+                toast(target ? 'Partner diperbarui' : 'Partner ditambahkan');
+            },
+        });
+};
+
+let finishReveal = () => {};
+onMounted(() => {
+    finishReveal = revealPage(root.value);
+});
+onBeforeUnmount(() => finishReveal());
+</script>

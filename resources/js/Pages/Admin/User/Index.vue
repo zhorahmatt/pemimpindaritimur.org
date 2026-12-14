@@ -1,195 +1,166 @@
 <template>
-
     <Head>
         <title>Akun - GLP INDTIM</title>
     </Head>
 
-    <div class="app-main flex-column flex-row-fluid" id="kt_app_main">
-        <div class="d-flex flex-column flex-column-fluid">
-            <div id="kt_app_toolbar" class="app-toolbar py-7 py-lg-8">
-                <div id="kt_app_toolbar_container" class="app-container container-xxl d-flex flex-stack">
-                    <div class="page-title d-flex flex-column justify-content-center flex-wrap me-3">
-                        <ol class="breadcrumb text-muted fs-6 fw-semibold mb-3">
-                            <li class="breadcrumb-item pe-3">
-                                <Link href="/admin/dashboard" class="btn-link-myprimary fw-bold pe-3">Dashboard</Link>
-                            </li>
-                            <li class="breadcrumb-item pe-3 text-muted">Akun</li>
-                        </ol>
-                        <div class="page-heading d-flex align-items-center">
-                            <h1 class="mb-0 me-3">Akun</h1>
-                            <span class="badge bg-myprimary text-white fs-6">Admin</span>
-                        </div>
-                    </div>
-                </div>
+    <form ref="root" class="adm-page adm-page--narrow" novalidate @submit.prevent="submit">
+        <PageHead title="Akun" description="Akun admin yang Anda pakai untuk masuk ke panel ini." />
+
+        <section class="adm-set" data-reveal aria-labelledby="set-akun">
+            <div class="adm-set__intro">
+                <h2 id="set-akun" class="adm-h2">Informasi akun</h2>
+                <p>Nama tampil di panel admin; email dipakai untuk masuk.</p>
             </div>
-            <div id="kt_app_content" class="app-content flex-column-fluid">
-                <div id="kt_app_content_container" class="app-container container-xxl px-0">
-                    <form @submit.prevent="submit">
-                        <div class="card border border-gray-300">
-                            <div class="row align-items-start m-0">
-                                <div class="col-md-4 col-xl-3 card-header px-8 py-7 border-0 pb-0">
-                                    <div class="card-title d-flex flex-column m-0">
-                                        <h2>Informasi Akun</h2>
-                                        <p class="fs-5 text-gray-600 mt-3 mb-0 fw-normal">Mengelola data dasar dan
-                                            identitas pengguna
-                                        </p>
-                                    </div>
-                                </div>
-                                <div class="col-md-8 col-xl-9 card-body px-8 py-7">
-                                    <div class="mb-5 fv-row">
-                                        <label class="required form-label fs-6">Nama Pengguna</label>
-                                        <input type="text" class="form-control fs-5" required
-                                            placeholder="Masukkan nama pengguna disini..." v-model="form.name"
-                                            :class="{ 'is-invalid': errors.name }" />
-                                        <div v-if="errors.name" class="text-danger mt-2">
-                                            {{ errors . name }}
-                                        </div>
-                                    </div>
-                                    <div class="fv-row">
-                                        <label class="required form-label fs-6">Alamat Email</label>
-                                        <input type="email" class="form-control fs-5" required
-                                            placeholder="Masukkan alamat email disini..." v-model="form.email"
-                                            :class="{ 'is-invalid': errors.email }" />
-                                        <div v-if="errors.email" class="text-danger mt-2">
-                                            {{ errors . email }}
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="card border border-gray-300 mt-6 mb-7">
-                            <div class="row align-items-start m-0">
-                                <div class="col-md-4 col-xl-3 card-header px-8 py-7 border-0 pb-0">
-                                    <div class="card-title d-flex flex-column m-0">
-                                        <h2>Kredensial Akun</h2>
-                                        <p class="fs-5 text-gray-600 mt-3 mb-0 fw-normal">Mengatur keamanan akun dengan
-                                            opsi perubahan kata sandi
-                                        </p>
-                                    </div>
-                                </div>
-                                <div class="col-md-8 col-xl-9 card-body px-8 py-7">
-                                    <div class="mb-5 fv-row">
-                                        <label class="required form-label fs-6">Kata Sandi Lama</label>
-                                        <input type="password" class="form-control fs-5"
-                                            placeholder="Masukkan kata sandi lama disini..." v-model="form.current_password"
-                                            :class="{ 'is-invalid': errors.current_password }" />
-                                        <div v-if="errors.current_password" class="text-danger mt-2">
-                                            {{ errors.current_parssword }}
-                                        </div>
-                                    </div>
-                                    <div class="mb-5 fv-row">
-                                        <label class="required form-label fs-6">Kata Sandi Baru</label>
-                                        <input type="password" class="form-control fs-5"
-                                            placeholder="Masukkan kata sandi baru disini..." v-model="form.password"
-                                            :class="{ 'is-invalid': errors.password }" />
-                                        <div v-if="errors.password" class="text-danger mt-2">
-                                            {{ errors.password }}
-                                        </div>
-                                    </div>
-                                    <div class="fv-row">
-                                        <label class="required form-label fs-6">Konfirmasi Kata Sandi Baru</label>
-                                        <input type="password" class="form-control fs-5"
-                                            placeholder="Masukkan konfirmasi kata sandi baru disini..." v-model="form.password_confirmation" />
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="d-flex justify-content-end">
-                            <button type="submit" id="submit_button"
-                                class="btn btn-sm btn-myprimary fs-5">
-                                <span class="indicator-label">
-                                    Simpan Perubahan
-                                </span>
-                                <span class="indicator-progress">
-                                    Mohon Tunggu... <span
-                                        class="spinner-border spinner-border-sm align-middle ms-2"></span>
-                                </span>
-                            </button>
-                        </div>
-                    </form>
-                </div>
+            <div class="adm-fields">
+                <Field v-slot="field" label="Nama" required :error="form.errors.name">
+                    <input v-model="form.name" type="text" class="adm-input" maxlength="255" autocomplete="name"
+                        :id="field.id" :aria-describedby="field.describedby" :aria-invalid="field.invalid" />
+                </Field>
+                <Field v-slot="field" label="Alamat email" required :error="form.errors.email">
+                    <input v-model="form.email" type="email" class="adm-input" maxlength="255" autocomplete="username"
+                        :id="field.id" :aria-describedby="field.describedby" :aria-invalid="field.invalid" />
+                </Field>
             </div>
-        </div>
-    </div>
+        </section>
+
+        <section class="adm-set" data-reveal aria-labelledby="set-sandi">
+            <div class="adm-set__intro">
+                <h2 id="set-sandi" class="adm-h2">Kata sandi</h2>
+                <p>Kosongkan ketiganya jika tidak ingin mengganti kata sandi.</p>
+            </div>
+            <div class="adm-fields">
+                <Field v-slot="field" label="Kata sandi saat ini" :error="form.errors.current_password">
+                    <PasswordInput v-model="form.current_password" autocomplete="current-password" :id="field.id"
+                        :describedby="field.describedby" :invalid="field.invalid" />
+                </Field>
+                <Field v-slot="field" label="Kata sandi baru" :error="form.errors.password">
+                    <PasswordInput v-model="form.password" autocomplete="new-password" :id="field.id"
+                        :describedby="field.describedby" :invalid="field.invalid" />
+                </Field>
+                <Field v-slot="field" label="Ulangi kata sandi baru" :error="form.errors.password_confirmation">
+                    <PasswordInput v-model="form.password_confirmation" autocomplete="new-password" :id="field.id"
+                        :describedby="field.describedby" :invalid="field.invalid" />
+                </Field>
+            </div>
+        </section>
+
+        <SaveBar :dirty="form.isDirty" :processing="form.processing" :saved="form.recentlySuccessful && !form.isDirty">
+            <button v-if="form.isDirty" type="button" class="adm-btn adm-btn--ghost" :disabled="form.processing"
+                @click="discard">Batalkan</button>
+        </SaveBar>
+    </form>
 </template>
 
 <script>
-    import LayoutAdmin from '../../../Layouts/Admin.vue';
-    import { Head, Link, router } from '@inertiajs/vue3';
-    import { reactive } from 'vue';
-    import Swal from 'sweetalert2';
+import LayoutAdmin from '../../../Layouts/Admin.vue';
 
-    export default {
-        layout: LayoutAdmin,
-
-        components: {
-            Head,
-            Link,
-        },
-
-        props: {
-            errors: Object,
-            user: Object
-        },
-
-        setup(props) {
-            const form = reactive({
-                name: props.user.name,
-                email: props.user.email,
-                current_password: '',
-                password: '',
-                password_confirmation: '',
-            });
-
-            const submit = () => {
-                const submitBtn = document.querySelector('#submit_button');
-                if (submitBtn) {
-                    submitBtn.setAttribute('data-kt-indicator', 'on');
-                    submitBtn.setAttribute('disabled', true);
-                }
-
-                const cleanup = () => {
-                    if (submitBtn) {
-                        submitBtn.removeAttribute('data-kt-indicator');
-                        submitBtn.removeAttribute('disabled');
-                    }
-                };
-
-                router.put(`/admin/user/${props.user.id}`, {
-                    name: form.name,
-                    email: form.email,
-                    current_password: form.current_password,
-                    password: form.password,
-                    password_confirmation: form.password_confirmation,
-                }, {
-                    onSuccess: () => {
-                        Swal.fire({
-                            icon: 'success',
-                            title: 'Berhasil!',
-                            text: 'Data Admin Berhasil Diperbarui!',
-                            timer: 2000,
-                            timerProgressBar: true,
-                            showConfirmButton: false,
-                            customClass: {
-                                popup: 'swal-custom-icon',
-                            }
-                        });
-                        form.current_password = '';
-                        form.password = '';
-                        form.password_confirmation = '';
-                    },
-                    onFinish: cleanup
-                });
-            }
-
-            return {
-                form,
-                submit,
-            };
-        }
-    }
+export default {
+    layout: LayoutAdmin,
+};
 </script>
 
-<style>
+<script setup>
+import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { Head, useForm } from '@inertiajs/vue3';
+import PageHead from '../../../Components/Admin/PageHead.vue';
+import Field from '../../../Components/Admin/Field.vue';
+import PasswordInput from '../../../Components/Admin/PasswordInput.vue';
+import SaveBar from '../../../Components/Admin/SaveBar.vue';
+import { revealPage } from '../../../lib/adminMotion';
+import { toast } from '../../../lib/toast';
 
-</style>
+const FIELDS = ['name', 'email', 'current_password', 'password', 'password_confirmation'];
+
+const props = defineProps({
+    user: { type: Object, required: true },
+});
+
+const form = useForm({
+    name: props.user.name ?? '',
+    email: props.user.email ?? '',
+    current_password: '',
+    password: '',
+    password_confirmation: '',
+});
+
+for (const field of FIELDS) {
+    watch(
+        () => form[field],
+        () => {
+            if (form.errors[field]) form.clearErrors(field);
+        },
+    );
+}
+
+const root = ref(null);
+
+const showFirstError = async () => {
+    await nextTick();
+    root.value?.querySelector('.adm-field.is-invalid')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+};
+
+const validate = () => {
+    const errors = {};
+    if (!form.name.trim()) errors.name = 'Nama wajib diisi.';
+    if (!form.email.trim()) errors.email = 'Alamat email wajib diisi.';
+
+    const changingPassword = form.current_password || form.password || form.password_confirmation;
+    if (changingPassword) {
+        if (!form.current_password) errors.current_password = 'Isi kata sandi saat ini untuk menggantinya.';
+        if (!form.password) errors.password = 'Kata sandi baru wajib diisi.';
+        else if (form.password !== form.password_confirmation) errors.password_confirmation = 'Tidak sama dengan kata sandi baru.';
+    }
+
+    form.clearErrors();
+    if (!Object.keys(errors).length) return true;
+    form.setError(errors);
+    return false;
+};
+
+const submit = () => {
+    if (form.processing) return;
+    if (!validate()) {
+        toast.error('Ada isian yang belum lengkap.');
+        showFirstError();
+        return;
+    }
+
+    form.put(`/admin/user/${props.user.id}`, {
+        preserveScroll: true,
+        onSuccess: () => {
+            form.current_password = '';
+            form.password = '';
+            form.password_confirmation = '';
+            form.defaults();
+            toast('Akun diperbarui');
+        },
+        onError: () => {
+            toast.error('Periksa kembali isian yang ditandai.');
+            showFirstError();
+        },
+    });
+};
+
+const discard = () => {
+    form.reset();
+    form.clearErrors();
+};
+
+// Ctrl/Cmd + S saves.
+const onKeydown = (event) => {
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 's') {
+        event.preventDefault();
+        submit();
+    }
+};
+
+let finishReveal = () => {};
+onMounted(() => {
+    window.addEventListener('keydown', onKeydown);
+    finishReveal = revealPage(root.value);
+});
+onBeforeUnmount(() => {
+    window.removeEventListener('keydown', onKeydown);
+    finishReveal();
+});
+</script>

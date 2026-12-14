@@ -11,14 +11,27 @@ class BlogController extends Controller
 {
     public function index()
     {
-        $blogs = Blog::when(request()->q, function ($blogs) {
-            $blogs = $blogs->where('title', 'like', '%' . request()->q . '%');
-        })->orderByDesc('is_featured')->latest()->paginate(10);
+        $search = trim((string) request('q', ''));
+        $status = in_array(request('status'), ['published', 'archived'], true) ? request('status') : 'all';
 
-        $blogs->appends(['q' => request()->q]);
+        $blogs = Blog::query()
+            ->select('id', 'title', 'slug', 'category', 'image', 'status', 'is_featured', 'updated_at')
+            ->when($search !== '', fn ($query) => $query->where('title', 'like', "%{$search}%"))
+            ->when($status !== 'all', fn ($query) => $query->where('status', $status))
+            ->orderByDesc('is_featured')
+            ->latest()
+            ->paginate(10)
+            ->withQueryString();
 
         return inertia('Admin/Blogs/Index', [
             'blogs' => $blogs,
+            // Totals for the status tabs; they do not follow the search.
+            'counts' => [
+                'all'       => Blog::count(),
+                'published' => Blog::where('status', 'published')->count(),
+                'archived'  => Blog::where('status', 'archived')->count(),
+            ],
+            'filters' => ['q' => $search, 'status' => $status],
         ]);
     }
 

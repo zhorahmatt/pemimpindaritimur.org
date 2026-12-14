@@ -93,6 +93,8 @@ import iconBlog from '@iconify-icons/solar/document-text-linear';
 import iconTestimonial from '@iconify-icons/solar/chat-round-line-linear';
 import iconPartner from '@iconify-icons/solar/medal-ribbon-star-linear';
 import iconChevron from '@iconify-icons/solar/alt-arrow-right-linear';
+import { timeAgo } from '../../../lib/adminFormat';
+import { statusLabel } from '../../../lib/adminResources';
 
 const props = defineProps({
     // { activities: { total, published }, programs: {…}, blogs: {…}, galleries, testimonials, partners }
@@ -140,23 +142,4 @@ const todos = computed(() =>
         { empty: !props.stats.partners, title: 'Belum ada logo partner', note: 'Bagian Partner di beranda belum tampil', href: '/admin/partners' },
     ].filter((todo) => todo.empty),
 );
-
-const statusLabel = (status) => ({ published: 'Terbit', archived: 'Arsip' })[status] ?? status;
-
-const relative = new Intl.RelativeTimeFormat('id', { numeric: 'auto' });
-const timeAgo = (iso) => {
-    if (!iso) return '';
-    const seconds = (new Date(iso).getTime() - Date.now()) / 1000;
-    const steps = [
-        ['year', 31536000],
-        ['month', 2592000],
-        ['day', 86400],
-        ['hour', 3600],
-        ['minute', 60],
-    ];
-    for (const [unit, size] of steps) {
-        if (Math.abs(seconds) >= size) return relative.format(Math.round(seconds / size), unit);
-    }
-    return 'baru saja';
-};
 </script>

@@ -26,18 +26,25 @@
                 <slot />
             </main>
         </div>
+
+        <!-- Dialogs teleport here (Components/Admin/Modal.vue); toasts are drawn by the Toaster. -->
+        <div id="adm-overlays" class="adm-layer"></div>
+        <div class="adm-layer">
+            <Toaster />
+        </div>
     </div>
 </template>
 
 <script setup>
-// Shell of the admin area: sidebar, mobile bar and the content column.
-// The content pages themselves are still Metronic markup (see the last block of admin.css).
+// Shell of the admin area: sidebar, mobile bar, the content column, and the layer that
+// holds dialogs and toasts.
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { Head, usePage } from '@inertiajs/vue3';
 import { Icon } from '@iconify/vue';
 import iconMenu from '@iconify-icons/solar/hamburger-menu-linear';
 import iconClose from '@iconify-icons/solar/close-circle-linear';
 import Sidebar from '../Components/Sidebar.vue';
+import Toaster from '../Components/Admin/Toaster.vue';
 import '../../css/admin.css';
 
 const page = usePage();

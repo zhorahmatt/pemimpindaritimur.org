@@ -11,14 +11,27 @@ class ActivityController extends Controller
 {
     public function index()
     {
-        $activities = Activity::when(request()->q, function ($activities) {
-            $activities = $activities->where('title', 'like', '%' . request()->q . '%');
-        })->orderByDesc('is_featured')->latest()->paginate(10);
+        $search = trim((string) request('q', ''));
+        $status = in_array(request('status'), ['published', 'archived'], true) ? request('status') : 'all';
 
-        $activities->appends(['q' => request()->q]);
+        $activities = Activity::query()
+            ->select('id', 'title', 'slug', 'phase', 'image', 'status', 'is_featured', 'updated_at')
+            ->when($search !== '', fn ($query) => $query->where('title', 'like', "%{$search}%"))
+            ->when($status !== 'all', fn ($query) => $query->where('status', $status))
+            ->orderByDesc('is_featured')
+            ->latest()
+            ->paginate(10)
+            ->withQueryString();
 
         return inertia('Admin/Activities/Index', [
             'activities' => $activities,
+            // Totals for the status tabs; they do not follow the search.
+            'counts' => [
+                'all'       => Activity::count(),
+                'published' => Activity::where('status', 'published')->count(),
+                'archived'  => Activity::where('status', 'archived')->count(),
+            ],
+            'filters' => ['q' => $search, 'status' => $status],
         ]);
     }
 
