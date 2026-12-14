@@ -1,165 +1,101 @@
 <template>
-    <div id="kt_app_sidebar" class="app-sidebar flex-column" data-kt-drawer="true" data-kt-drawer-name="app-sidebar"
-        data-kt-drawer-activate="{default: true, lg: false}" data-kt-drawer-overlay="true" data-kt-drawer-width="225px"
-        data-kt-drawer-direction="start" data-kt-drawer-toggle="#kt_app_sidebar_mobile_toggle">
-        <div class="app-sidebar-logo px-6 border-end border-gray-300" id="kt_app_sidebar_logo">
-            <Link href="/admin/dashboard">
-            <img alt="Logo" src="/assets/media/logos/glp-indtim-logo.png"
-                class="h-40px app-sidebar-logo-default theme-light-show" />
-            <img alt="Logo" src="/assets/media/logos/glp-indtim-logo.png"
-                class="h-25px app-sidebar-logo-minimize" />
-            </Link>
-        </div>
-        <div class="app-sidebar-menu overflow-hidden flex-column-fluid border-end border-gray-300">
-            <div id="kt_app_sidebar_menu_wrapper"
-                class="app-sidebar-wrapper d-flex flex-column justify-content-between gap-8 hover-scroll-overlay-y mt-5 mb-2"
-                data-kt-scroll="true" data-kt-scroll-activate="true" data-kt-scroll-height="auto"
-                data-kt-scroll-dependencies="#kt_app_sidebar_logo, #kt_app_sidebar_footer"
-                data-kt-scroll-wrappers="#kt_app_sidebar_menu" data-kt-scroll-offset="5px"
-                data-kt-scroll-save-state="true">
-                <div class="menu menu-column menu-rounded menu-sub-indention px-4" id="#kt_app_sidebar_menu"
-                    data-kt-menu="true" data-kt-menu-expand="false">
-                    <div class="menu-item">
-                        <Link class="menu-link menu-link-mysecondary"
-                            :class="{ 'active': $page.url.startsWith('/admin/dashboard') }" href="/admin/dashboard">
-                        <span class="menu-icon">
-                            <i
-                                :class="[$page.url.startsWith('/admin/dashboard') ? 'ri-dashboard-fill' : 'ri-dashboard-line',
-                                    'fs-2'
-                                ]"></i>
-                        </span>
-                        <span
-                            :class="[$page.url.startsWith('/admin/dashboard') ? 'fw-bold' : 'fw-semibold', 'menu-title fs-5']">Dashboard</span>
+    <aside class="adm-side adm-shell" aria-label="Menu admin">
+        <Link href="/admin/dashboard" class="adm-brand" aria-label="Pemimpin dari Timur — Dashboard admin">
+            <img src="/assets/media/logos/glp-indtim-logo.png" alt="" height="38" />
+            <span class="adm-brand__text">
+                <strong>Pemimpin dari Timur</strong>
+                <small>Panel Admin</small>
+            </span>
+        </Link>
+
+        <nav class="adm-nav" aria-label="Navigasi admin">
+            <template v-for="group in groups" :key="group.label || 'utama'">
+                <p v-if="group.label" class="adm-nav__label">{{ group.label }}</p>
+                <ul>
+                    <li v-for="item in group.items" :key="item.href">
+                        <Link :href="item.href" class="adm-nav__link"
+                            :aria-current="isCurrent(item.href) ? 'page' : undefined">
+                            <Icon :icon="item.icon" aria-hidden="true" />
+                            {{ item.label }}
                         </Link>
-                    </div>
-                    <div class="menu-item pt-4">
-                        <div class="menu-content py-1">
-                            <span class="text-gray-500 fw-semibold text-uppercase fs-7" style="letter-spacing: 0.06em;">Publikasi</span>
-                        </div>
-                    </div>
-                    <div class="menu-item">
-                        <Link class="menu-link menu-link-mysecondary"
-                            :class="{ 'active': $page.url.startsWith('/admin/galleries') }" href="/admin/galleries">
-                        <span class="menu-icon">
-                            <i
-                                :class="[$page.url.startsWith('/admin/galleries') ? 'ri-folder-image-fill' :
-                                    'ri-folder-image-line', 'fs-2'
-                                ]"></i>
-                        </span>
-                        <span
-                            :class="[$page.url.startsWith('/admin/galleries') ? 'fw-bold' : 'fw-semibold', 'menu-title fs-5']">Galeri</span>
-                        </Link>
-                    </div>
-                    <div class="menu-item">
-                        <Link class="menu-link menu-link-mysecondary"
-                            :class="{ 'active': $page.url.startsWith('/admin/activities') }" href="/admin/activities">
-                        <span class="menu-icon">
-                            <i
-                                :class="[$page.url.startsWith('/admin/activities') ? 'ri-team-fill' :
-                                    'ri-team-line', 'fs-2'
-                                ]"></i>
-                        </span>
-                        <span
-                            :class="[$page.url.startsWith('/admin/activities') ? 'fw-bold' : 'fw-semibold', 'menu-title fs-5']">Kegiatan Internal</span>
-                        </Link>
-                    </div>
-                    <div class="menu-item">
-                        <Link class="menu-link menu-link-mysecondary"
-                            :class="{ 'active': $page.url.startsWith('/admin/programs') }" href="/admin/programs">
-                        <span class="menu-icon">
-                            <i
-                                :class="[$page.url.startsWith('/admin/programs') ? 'ri-hand-heart-fill' :
-                                    'ri-hand-heart-line', 'fs-2'
-                                ]"></i>
-                        </span>
-                        <span
-                            :class="[$page.url.startsWith('/admin/programs') ? 'fw-bold' : 'fw-semibold', 'menu-title fs-5']">Program Amal</span>
-                        </Link>
-                    </div>
-                    <div class="menu-item">
-                        <Link class="menu-link menu-link-mysecondary"
-                            :class="{ 'active': $page.url.startsWith('/admin/blogs') }" href="/admin/blogs">
-                        <span class="menu-icon">
-                            <i
-                                :class="[$page.url.startsWith('/admin/blogs') ? 'ri-article-fill' : 'ri-article-line', 'fs-2']"></i>
-                        </span>
-                        <span
-                            :class="[$page.url.startsWith('/admin/blogs') ? 'fw-bold' : 'fw-semibold', 'menu-title fs-5']">Blog</span>
-                        </Link>
-                    </div>
-                    <div class="menu-item">
-                        <Link class="menu-link menu-link-mysecondary"
-                            :class="{ 'active': $page.url.startsWith('/admin/testimonials') }" href="/admin/testimonials">
-                        <span class="menu-icon">
-                            <i
-                                :class="[$page.url.startsWith('/admin/testimonials') ? 'ri-chat-quote-fill' : 'ri-chat-quote-line', 'fs-2']"></i>
-                        </span>
-                        <span
-                            :class="[$page.url.startsWith('/admin/testimonials') ? 'fw-bold' : 'fw-semibold', 'menu-title fs-5']">Testimoni</span>
-                        </Link>
-                    </div>
-                    <div class="menu-item pt-4">
-                        <div class="menu-content py-1">
-                            <span class="text-gray-500 fw-semibold text-uppercase fs-7" style="letter-spacing: 0.06em;">Lainnya</span>
-                        </div>
-                    </div>
-                    <div class="menu-item">
-                        <Link class="menu-link menu-link-mysecondary"
-                            :class="{ 'active': $page.url.startsWith('/admin/partners') }" href="/admin/partners">
-                        <span class="menu-icon">
-                            <i
-                                :class="[$page.url.startsWith('/admin/partners') ? 'ri-service-fill' :
-                                    'ri-service-line', 'fs-2'
-                                ]"></i>
-                        </span>
-                        <span
-                            :class="[$page.url.startsWith('/admin/partners') ? 'fw-bold' : 'fw-semibold', 'menu-title fs-5']">Logo Partner</span>
-                        </Link>
-                    </div>
-                    <div class="menu-item">
-                        <Link class="menu-link menu-link-mysecondary"
-                            :class="{ 'active': $page.url.startsWith('/admin/profile') }" href="/admin/profile">
-                        <span class="menu-icon">
-                            <i
-                                :class="[$page.url.startsWith('/admin/profile') ? 'ri-community-fill' :
-                                    'ri-community-line', 'fs-2'
-                                ]"></i>
-                        </span>
-                        <span
-                            :class="[$page.url.startsWith('/admin/profile') ? 'fw-bold' : 'fw-semibold', 'menu-title fs-5']">Profil Yayasan</span>
-                        </Link>
-                    </div>
-                    <div class="menu-item">
-                        <Link class="menu-link menu-link-mysecondary"
-                            :class="{ 'active': $page.url.startsWith('/admin/user') }" href="/admin/user">
-                        <span class="menu-icon">
-                            <i
-                                :class="[$page.url.startsWith('/admin/user') ? 'ri-account-circle-fill' : 'ri-account-circle-line',
-                                    'fs-2'
-                                ]"></i>
-                        </span>
-                        <span
-                            :class="[$page.url.startsWith('/admin/user') ? 'fw-bold' : 'fw-semibold', 'menu-title fs-5']">Akun</span>
-                        </Link>
-                    </div>
-                </div>
+                    </li>
+                </ul>
+            </template>
+        </nav>
+
+        <div class="adm-side__foot">
+            <a href="/" target="_blank" rel="noopener" class="adm-site">
+                Lihat situs
+                <Icon :icon="iconExternal" aria-hidden="true" />
+            </a>
+
+            <div v-if="user" class="adm-user">
+                <span class="adm-avatar" aria-hidden="true">{{ initials }}</span>
+                <span class="adm-user__text">
+                    <strong>{{ user.name }}</strong>
+                    <span>{{ user.email }}</span>
+                </span>
+                <Link href="/logout" method="post" as="button" class="adm-logout" title="Keluar">
+                    <Icon :icon="iconLogout" aria-hidden="true" />
+                    <span class="adm-sr">Keluar</span>
+                </Link>
             </div>
         </div>
-    </div>
+    </aside>
 </template>
 
-<script>
-    import {
-        Link
-    } from '@inertiajs/vue3';
+<script setup>
+import { computed } from 'vue';
+import { Link, usePage } from '@inertiajs/vue3';
+import { Icon } from '@iconify/vue';
+import iconDashboard from '@iconify-icons/solar/widget-5-linear';
+import iconGallery from '@iconify-icons/solar/gallery-wide-linear';
+import iconActivity from '@iconify-icons/solar/users-group-rounded-linear';
+import iconProgram from '@iconify-icons/solar/hand-heart-linear';
+import iconBlog from '@iconify-icons/solar/document-text-linear';
+import iconTestimonial from '@iconify-icons/solar/chat-round-line-linear';
+import iconPartner from '@iconify-icons/solar/medal-ribbon-star-linear';
+import iconProfile from '@iconify-icons/solar/buildings-2-linear';
+import iconAccount from '@iconify-icons/solar/user-circle-linear';
+import iconExternal from '@iconify-icons/solar/arrow-right-up-linear';
+import iconLogout from '@iconify-icons/solar/logout-2-linear';
 
-    export default {
-        components: {
-            Link,
-        },
+// The whole menu lives here: add an item to a group to add a page to the sidebar.
+const groups = [
+    {
+        label: '',
+        items: [{ label: 'Dashboard', href: '/admin/dashboard', icon: iconDashboard }],
+    },
+    {
+        label: 'Publikasi',
+        items: [
+            { label: 'Galeri', href: '/admin/galleries', icon: iconGallery },
+            { label: 'Kegiatan Internal', href: '/admin/activities', icon: iconActivity },
+            { label: 'Program Amal', href: '/admin/programs', icon: iconProgram },
+            { label: 'Blog', href: '/admin/blogs', icon: iconBlog },
+            { label: 'Testimoni', href: '/admin/testimonials', icon: iconTestimonial },
+        ],
+    },
+    {
+        label: 'Lainnya',
+        items: [
+            { label: 'Logo Partner', href: '/admin/partners', icon: iconPartner },
+            { label: 'Profil Yayasan', href: '/admin/profile', icon: iconProfile },
+            { label: 'Akun', href: '/admin/user', icon: iconAccount },
+        ],
+    },
+];
 
-    }
+const page = usePage();
+const user = computed(() => page.props.auth?.user);
+const isCurrent = (href) => page.url.startsWith(href);
+
+const initials = computed(() =>
+    (user.value?.name || '')
+        .split(' ')
+        .filter(Boolean)
+        .map((part) => part[0].toUpperCase())
+        .join('')
+        .slice(0, 2),
+);
 </script>
-
-<style>
-</style>

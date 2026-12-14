@@ -1,32 +1,60 @@
 <template>
-    <main data-kt-name="metronic" id="kt_app_body" data-kt-app-header-fixed="true" data-kt-app-layout="light-sidebar" data-kt-app-sidebar-enabled="true"
-        data-kt-app-sidebar-fixed="true" data-kt-app-sidebar-hoverable="true" data-kt-app-sidebar-push-header="true" data-kt-app-sidebar-push-toolbar="true"
-        data-kt-app-sidebar-push-footer="true" data-kt-app-toolbar-enabled="true" class="app-default">
-        <div class="d-flex flex-column flex-root app-root" id="kt_app_root">
-            <div class="app-page flex-column flex-column-fluid" id="kt_app_page">
-                <Navbar />
-                <div class="app-wrapper flex-column flex-row-fluid" id="kt_app_wrapper">
-                    <Sidebar />
-                    <slot />
-                </div>
-            </div>
-        </div>
-    </main>
+    <Head>
+        <link rel="stylesheet" head-key="site-fonts"
+            href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" />
+    </Head>
 
+    <div class="adm" :class="{ 'is-nav-open': navOpen }">
+        <a class="adm-skip" href="#adm-konten">Lewati ke konten utama</a>
+
+        <Sidebar id="adm-sidebar" />
+        <div class="adm-scrim" @click="navOpen = false"></div>
+
+        <div class="adm-main">
+            <!-- Shown below 992px, where the sidebar is a drawer. -->
+            <header class="adm-bar adm-shell">
+                <button type="button" class="adm-bar__btn" :aria-expanded="navOpen" aria-controls="adm-sidebar"
+                    @click="navOpen = !navOpen">
+                    <Icon :icon="navOpen ? iconClose : iconMenu" aria-hidden="true" />
+                    <span class="adm-sr">{{ navOpen ? 'Tutup menu' : 'Buka menu' }}</span>
+                </button>
+                <img src="/assets/media/logos/glp-indtim-logo.png" alt="" height="32" />
+                <strong>Pemimpin dari Timur</strong>
+            </header>
+
+            <main id="adm-konten" class="adm-content">
+                <slot />
+            </main>
+        </div>
+    </div>
 </template>
 
-<script>
-    import Navbar from "../Components/Navbar/Admin.vue";
-    import Sidebar from '../Components/Sidebar.vue';
+<script setup>
+// Shell of the admin area: sidebar, mobile bar and the content column.
+// The content pages themselves are still Metronic markup (see the last block of admin.css).
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { Head, usePage } from '@inertiajs/vue3';
+import { Icon } from '@iconify/vue';
+import iconMenu from '@iconify-icons/solar/hamburger-menu-linear';
+import iconClose from '@iconify-icons/solar/close-circle-linear';
+import Sidebar from '../Components/Sidebar.vue';
+import '../../css/admin.css';
 
-    export default {
-        components: {
-            Navbar,
-            Sidebar
-        },
-    }
+const page = usePage();
+const navOpen = ref(false);
+
+// This layout stays mounted between admin pages, so close the drawer when the page changes.
+watch(
+    () => page.url,
+    () => {
+        navOpen.value = false;
+    },
+);
+
+const onKeydown = (event) => {
+    if (event.key === 'Escape') navOpen.value = false;
+};
+
+onMounted(() => window.addEventListener('keydown', onKeydown));
+onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown));
 </script>
-
-<style>
-
-</style>

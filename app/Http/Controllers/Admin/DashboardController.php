@@ -5,21 +5,71 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Activity;
 use App\Models\Blog;
+use App\Models\Gallery;
+use App\Models\Partner;
 use App\Models\Program;
+use App\Models\Testimonial;
 use Illuminate\Http\Request;
 
 class DashboardController extends Controller
 {
+    /** How many recently edited items the dashboard lists. */
+    private const RECENT_LIMIT = 6;
+
     public function __invoke(Request $request)
     {
-        $activities = Activity::count();
-        $programs = Program::count();
-        $blogs = Blog::count();
-
         return inertia('Admin/Dashboard/Index', [
-            'activities' => $activities,
-            'programs'   => $programs,
-            'blogs'      => $blogs,
+            'stats' => [
+                'activities'   => $this->publishStats(Activity::class),
+                'programs'     => $this->publishStats(Program::class),
+                'blogs'        => $this->publishStats(Blog::class),
+                'galleries'    => Gallery::count(),
+                'testimonials' => Testimonial::count(),
+                'partners'     => Partner::count(),
+            ],
+            'recent' => $this->recentlyEdited(),
         ]);
+    }
+
+    /**
+     * @param  class-string<\Illuminate\Database\Eloquent\Model>  $model
+     * @return array{total: int, published: int}
+     */
+    private function publishStats(string $model): array
+    {
+        return [
+            'total'     => $model::count(),
+            'published' => $model::where('status', 'published')->count(),
+        ];
+    }
+
+    /**
+     * The latest edited activities, programs and blog posts, newest first.
+     */
+    private function recentlyEdited(): array
+    {
+        $sources = [
+            ['type' => 'Kegiatan', 'path' => '/admin/activities', 'model' => Activity::class],
+            ['type' => 'Program', 'path' => '/admin/programs', 'model' => Program::class],
+            ['type' => 'Blog', 'path' => '/admin/blogs', 'model' => Blog::class],
+        ];
+
+        return collect($sources)
+            ->flatMap(fn (array $source) => $source['model']::query()
+                ->latest('updated_at')
+                ->take(self::RECENT_LIMIT)
+                ->get(['id', 'title', 'status', 'updated_at'])
+                ->map(fn ($item) => [
+                    'key'        => "{$source['type']}-{$item->id}",
+                    'type'       => $source['type'],
+                    'title'      => $item->title,
+                    'status'     => $item->status,
+                    'updated_at' => $item->updated_at?->toIso8601String(),
+                    'href'       => "{$source['path']}/{$item->id}/edit",
+                ]))
+            ->sortByDesc('updated_at')
+            ->take(self::RECENT_LIMIT)
+            ->values()
+            ->all();
     }
 }
