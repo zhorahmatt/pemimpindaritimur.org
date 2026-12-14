@@ -1,543 +1,608 @@
 <template>
     <Head>
-        <title>GLP INDTIM</title>
+        <title>{{ profile.name }} — GLP INDTIM</title>
+        <meta name="description" head-key="description"
+            content="Yayasan Pemimpin dari Timur: wadah kolaborasi dan kontribusi nyata para lulusan program kepemimpinan untuk membangun Indonesia dari wilayah timur." />
     </Head>
 
-    <main id="kt_body" class="bg-light position-relative app-blank" data-kt-name="metronic" data-bs-spy="scroll"
-        data-bs-target="#kt_landing_menu">
-        <div class="d-flex flex-column flex-root" id="kt_app_root">
+    <SiteLayout :profile="profile" :sections="sections" intro>
+        <!-- Hero -->
+        <section id="beranda" class="pdt-hero">
+            <!-- Photo: the foundation's own documentation (public/assets/media/illustrations). -->
+            <div class="pdt-hero__bg">
+                <img src="/assets/media/illustrations/landing-hero-1800.jpg"
+                    srcset="/assets/media/illustrations/landing-hero-960.jpg 960w, /assets/media/illustrations/landing-hero-1800.jpg 1800w"
+                    sizes="100vw" width="1800" height="1112"
+                    alt="Anggota GLP Indonesia Timur berdiri melingkar sambil saling merangkul pada sebuah pertemuan malam hari"
+                    fetchpriority="high" decoding="async" />
+            </div>
+            <div class="pdt-hero__shade"></div>
+            <div class="pdt-hero__dawn"></div>
+            <canvas class="pdt-embers" data-embers="east" aria-hidden="true"></canvas>
 
-            <!-- Hero Section -->
-            <section id="home" class="py-0">
-                <div class="bgi-no-repeat bgi-size-cover bgi-position-center bg-dark position-relative min-vh-100"
-                    style="background-image: url(assets/media/illustrations/landing-hero.jpg);">
-                    <div class="position-absolute top-0 start-0 end-0 z-index-2">
-                        <Navbar :profile="profile" />
-                    </div>
-                    <div
-                        class="d-flex flex-column justify-content-center align-items-center min-vh-100 text-center px-5">
-                        <p class="fw-semibold text-white fs-2 text-uppercase mb-4" style="letter-spacing: 0.08em;">
-                            {{ profile.name }}
-                        </p>
-                        <h1 class="fw-bolder text-white lh-base fs-4x fs-md-4x mb-0">
-                            <span class="d-none d-sm-inline">{{ profile.tagline }}</span>
-                            <span class="d-inline d-sm-none" v-html="formatTagline(profile.tagline)"></span>
-                        </h1>
-                    </div>
-                </div>
-            </section>
+            <div class="pdt-wrap pdt-hero__inner">
+                <p class="pdt-eyebrow pdt-eyebrow--light" data-hero-fade>
+                    <Icon :icon="iconStar" aria-hidden="true" />
+                    {{ profile.name }} · Sejak {{ profile.year }}
+                </p>
 
-            <!-- About Section -->
-            <section id="about" class="pt-20">
-                <div class="container pt-20 d-flex flex-column justify-content-center align-items-center text-center">
-                    <p class="fw-semibold text-gray-500 fs-4 text-uppercase mb-4" style="letter-spacing: 0.08em;">
-                        Tentang Kami
+                <h1 class="pdt-hero__title" aria-label="Dari Timur untuk Indonesia">
+                    <span class="pdt-hero__line" aria-hidden="true">
+                        <span class="pdt-hero__word pdt-hero__word--light"><span>Dari</span></span>
+                        <span class="pdt-hero__word pdt-hero__word--plate"><span>Timur</span></span>
+                    </span>
+                    <span class="pdt-hero__line" aria-hidden="true">
+                        <span class="pdt-hero__word pdt-hero__word--light"><span>untuk</span></span>
+                        <span class="pdt-hero__word"><span>Indonesia</span></span>
+                    </span>
+                </h1>
+
+                <div class="pdt-hero__row">
+                    <p class="pdt-lede" data-hero-fade>
+                        Wadah kolaborasi dan kontribusi nyata para lulusan program kepemimpinan untuk
+                        membangun Indonesia dari wilayah timur.
                     </p>
-                    <h1 class="fw-bolder text-dark lh-base fs-3x fs-md-3x mb-3">
-                        {{ profile.name }}
-                    </h1>
-                    <p class="fw-semibold text-gray-600 fs-2 mb-0">
-                        didirikan sebagai <span class="fw-bolder text-mydanger">wadah kolabrasi</span> 🤝 dan
-                        <span class="fw-bolder text-mydanger">kontribusi nyata</span> 🚀 dari para lulusan program
-                        kepemimpinan yang memiliki visi besar untuk
-                        <span class="fw-bolder text-mydanger">membangun Indonesia dari wilayah timur</span>.
-                    </p>
-
-                    <!-- Statistics Section -->
-                    <div class="row g-8 w-100 my-8 px-xl-20">
-                        <div class="col-6 col-sm-3 d-flex flex-column justify-content-center">
-                            <p class="fs-2 fw-bold text-dark mb-0 mb-md-n2">Berdiri Sejak</p>
-                            <h1 class="fw-boldest text-myprimary lh-base fs-4x fs-md-4x mb-0" data-kt-countup="true"
-                                data-kt-countup-duration="3" :data-kt-countup-value="profile.year" data-kt-countup-separator="">
-                                0
-                            </h1>
-                        </div>
-                        <div class="col-6 col-sm-3 d-flex flex-column justify-content-center">
-                            <p class="fs-2 fw-bold text-dark mb-0 mb-md-n2">Anggota</p>
-                            <h1 class="fw-boldest text-myprimary lh-base fs-4x fs-md-4x mb-0" data-kt-countup="true"
-                                data-kt-countup-duration="3" :data-kt-countup-value="profile.members">
-                                0
-                            </h1>
-                        </div>
-                        <div class="col-6 col-sm-3 d-flex flex-column justify-content-center">
-                            <p class="fs-2 fw-bold text-dark mb-0 mb-md-n2">Kegiatan Internal</p>
-                            <h1 class="fw-boldest text-myprimary lh-base fs-4x fs-md-4x mb-0" data-kt-countup="true"
-                                data-kt-countup-duration="3" :data-kt-countup-value="total_activities">
-                                0
-                            </h1>
-                        </div>
-                        <div class="col-6 col-sm-3 d-flex flex-column justify-content-center">
-                            <p class="fs-2 fw-bold text-dark mb-0 mb-md-n2">Program Amal</p>
-                            <h1 class="fw-boldest text-myprimary lh-base fs-4x fs-md-4x mb-0" data-kt-countup="true"
-                                data-kt-countup-duration="3" :data-kt-countup-value="total_programs">
-                                0
-                            </h1>
-                        </div>
-                    </div>
-
-                    <!-- Mission Statement Section -->
-                    <div class="d-flex flex-column flex-lg-row gap-5 gap-lg-10 mt-2">
-                        <p class="fw-semibold text-gray-600 text-center text-lg-end fs-4 mb-0 flex-grow-1"
-                            style="line-height: 1.75">
-                            Yayasan ini lahir dari semangat dan keyakinan bahwa perubahan positif dimulai dari pemimpin
-                            yang hadir, peduli, dan bertindak. Kami percaya bahwa potensi Indonesia Timur sangat besar
-                            dan perlu terus didorong melalui pendekatan yang berkelanjutan dan berdampak. Karena itu,
-                            kami berfokus pada tiga pilar utama:
-                        </p>
-                        <div
-                            class="d-inline-flex flex-column flex-md-row flex-lg-column gap-1 gap-md-6 gap-lg-1 align-self-center align-self-lg-start text-center text-lg-start text-nowrap">
-                            <p class="fw-bold fs-2 mb-0 text-dark">
-                                <span class="fw-bolder text-mydanger d-inline-block w-lg-40px text-end me-3">01.</span>
-                                Kegiatan Sosial
-                            </p>
-                            <p class="fw-bold fs-2 mb-0 text-dark">
-                                <span class="fw-bolder text-mydanger d-inline-block w-lg-40px text-end me-3">02.</span>
-                                Keagamaan
-                            </p>
-                            <p class="fw-bold fs-2 mb-0 text-dark">
-                                <span class="fw-bolder text-mydanger d-inline-block w-lg-40px text-end me-3">03.</span>
-                                Pemberdayaan Masyarakat
-                            </p>
-                        </div>
-                    </div>
-
-                    <!-- Vision Statement Section -->
-                    <div class="mt-10 p-14 bg-gradient-myprimary rounded-4">
-                        <p class="custom-flex-text text-white opacity-60 fs-4 text-uppercase mb-4"
-                            style="letter-spacing: 0.08em;">
-                            Kami Berupaya Menciptakan Ruang-Ruang Perubahan, Memperkuat Kapasitas Lokal, Serta
-                            Menumbuhkan Semangat Kepemimpinan yang Melayani
-                        </p>
-                        <h3 class="fw-bolder text-white opacity-100 lh-base fs-3x fs-md-2x mb-0">
-                            Yayasan Pemimpin dari Timur <span class="fw-normal opacity-75">hadir bukan hanya sebagai
-                                organisasi, tetapi sebagai</span> gerakan untuk menyalakan lilin harapan <span
-                                class="fw-normal opacity-75">dan</span> mewujudkan masa depan <span
-                                class="fw-normal opacity-75">yang lebih baik dari</span> timur Indonesia—untuk seluruh
-                            Indonesia
-                        </h3>
-                    </div>
-                </div>
-            </section>
-
-            <!-- Activities Section -->
-            <section id="activities" class="pt-20" v-if="activities.length > 0">
-                <div class="container pt-20 text-center">
-                    <h1 class="fw-bolder text-dark lh-base fs-3x fs-md-3x mb-3">
-                        Bersama Menyatukan Langkah 🚀
-                    </h1>
-                    <p class="fw-semibold text-gray-600 fs-2 mb-10">
-                        Tempat jiwa-jiwa <span class="fw-bolder text-mydanger">bertumbuh</span>,
-                        <span class="fw-bolder text-mydanger">berbagi ilmu</span> dan
-                        <span class="fw-bolder text-mydanger">semangat</span> dalam
-                        <span class="fw-bolder text-mydanger">harmoni kebersamaan</span>.
-                    </p>
-
-                    <div class="activities-slider mb-10">
-                        <div v-for="(activity, index) in activities" :key="index">
-                            <Link :href="`/activities/${activity.slug}`" class="d-flex flex-column gap-4 text-start m-5" id="activity-card">
-                                <div class="ribbon ribbon-start ribbon-clip">
-                                    <div class="ribbon-label fs-6">
-                                        {{ activity.phase }}
-                                        <span class="ribbon-inner"
-                                            :class="{
-                                                'bg-mywarning': activity.phase === 'Akan Datang',
-                                                'bg-mysuccess': activity.phase === 'Dibuka',
-                                                'bg-mydanger': activity.phase === 'Ditutup',
-                                                'bg-myprimary': activity.phase === 'Terlaksana'
-                                            }"
-                                        ></span>
-                                    </div>
-                                    <div class="overflow-hidden position-relative rounded-4 ratio ratio-4x3">
-                                        <img :src="`/storage/${activity.image}`" class="img-fluid object-fit-cover mw-100"
-                                            alt="Gambar Kegiatan Internal" />
-                                    </div>
-                                </div>
-                                <div class="d-flex flex-column">
-                                    <p class="fw-bold text-dark fs-2 mb-2 text-truncate-2">{{ activity.title }}</p>
-                                    <p class="text-gray-600 fs-4 mb-0 text-truncate-3">{{ stripTags(activity.content) }}</p>
-                                </div>
-                            </Link>
-                        </div>
-                    </div>
-                    <Link href="/activities" class="btn-link-myprimary btn-link-icon fw-bold fs-4">Lihat semua kegiatan internal <i
-                        class="fw-normal ms-1 ri-arrow-right-s-line fs-3"></i></Link>
-                </div>
-            </section>
-
-            <!-- Partners Section -->
-            <section id="partners" class="pt-20" v-if="partners.length > 0">
-                <div class="container pt-20 text-center">
-                    <p class="fw-semibold text-gray-600 fs-2 mb-12">
-                        Dipercaya oleh mereka yang menyebar <span class="fw-bolder text-mydanger">cahaya harapan
-                            ✨</span>
-                    </p>
-                    <div class="partners-wrapper overflow-hidden position-relative w-100">
-                        <div class="partners-content">
-                            <a v-for="(partner, index) in partners" :key="index" :href="partner.link" target="_blank" rel="noopener">
-                                <img class="me-12 h-50px" :src="`/storage/${partner.logo}`" :alt="partner.name" />
-                            </a>
-                            <a v-for="(partner, index) in partners" :key="index" :href="partner.link" target="_blank" rel="noopener">
-                                <img class="me-12 h-50px" :src="`/storage/${partner.logo}`" :alt="partner.name" />
-                            </a>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- Programs Section -->
-            <section id="programs" class="pt-20" v-if="programs.length > 0">
-                <div class="container pt-20 text-center">
-                    <p class="fw-semibold text-myprimary fs-4 text-uppercase mb-3 px-4 py-1 d-inline-block rounded-pill bg-myprimary-light"
-                        style="letter-spacing: 0.08em;">
-                        #DariTimurBeriDampak
-                    </p>
-                    <h1 class="fw-bolder text-dark lh-base fs-3x fs-md-3x mb-3">
-                        Bersama Menebar Manfaat 🌟
-                    </h1>
-                    <p class="fw-semibold text-gray-600 fs-2 mb-10">
-                        Program dan kegiatan yang <span class="fw-bolder text-mydanger">tumbuh dari hati</span>,
-                        demi aksi nyata <span class="fw-bolder text-mydanger">penuh arti</span>.
-                    </p>
-
-                    <div class="programs-slider mb-10">
-                        <div v-for="(program, index) in programs" :key="index">
-                            <Link :href="`/programs/${program.slug}`" class="d-flex flex-column gap-4 text-start m-5" id="program-card">
-                                <div class="ribbon ribbon-start ribbon-clip">
-                                    <div class="ribbon-label fs-6">
-                                        {{ program.phase }}
-                                        <span class="ribbon-inner"
-                                            :class="{
-                                                'bg-mywarning': program.phase === 'Akan Datang',
-                                                'bg-mysuccess': program.phase === 'Dibuka',
-                                                'bg-mydanger': program.phase === 'Ditutup',
-                                                'bg-myprimary': program.phase === 'Terlaksana'
-                                            }"
-                                        ></span>
-                                    </div>
-                                    <div class="overflow-hidden position-relative rounded-4 ratio ratio-4x3">
-                                        <img :src="`/storage/${program.image}`" class="img-fluid object-fit-cover mw-100"
-                                            alt="Gambar Program Amal" />
-                                    </div>
-                                </div>
-                                <div class="d-flex flex-column">
-                                    <p class="fw-bold text-dark fs-2 mb-2 text-truncate-2">{{ program.title }}</p>
-                                    <p class="text-gray-600 fs-4 mb-0 text-truncate-3">{{ stripTags(program.content) }}</p>
-                                </div>
-                            </Link>
-                        </div>
-                    </div>
-                    <Link href="/programs" class="btn-link-myprimary btn-link-icon fw-bold fs-4">
-                        Lihat semua program amal 
-                        <i class="fw-normal ms-1 ri-arrow-right-s-line fs-3"></i></Link>
-                </div>
-            </section>
-
-            <!-- Quote Section -->
-            <section id="quote" class="pt-20">
-                <div class="container pt-20">
-                    <div class="p-14 bg-gradient-myprimary rounded-4">
-                        <p class="custom-flex-text text-white opacity-60 fs-4 text-uppercase mb-8"
-                            style="letter-spacing: 0.08em;">
-                            #PemimpinDariTimur
-                        </p>
-                        <h3 class="fw-bolder text-white opacity-100 lh-base fs-3x fs-md-2x mb-0">
-                            Pemimpin sejati <span class="fw-normal opacity-75">adalah</span> cahaya
-                            <span class="fw-normal opacity-75">yang tak hanya menuntun, tapi juga</span> tangan
-                            <span class="fw-normal opacity-75">yang</span> merangkul,
-                            <span class="fw-normal opacity-75">mengangkat</span> jiwa-jiwa
-                            <span class="fw-normal opacity-75">bersama dalam</span> satu langkah 🤝
-                        </h3>
-                    </div>
-                </div>
-            </section>
-
-            <!-- Blogs Section -->
-            <section id="blogs" class="pt-20" v-if="blogs.length > 0">
-                <div class="container pt-20">
-                    <p class="fw-semibold text-myprimary fs-4 text-uppercase mb-3 px-4 py-1 d-inline-block rounded-pill bg-myprimary-light"
-                        style="letter-spacing: 0.08em;">
-                        #CeritaDariTimur
-                    </p>
-                    <h1 class="fw-bolder text-dark lh-base fs-3x fs-md-3x mb-3">
-                        Catatan Kebaikan ✍️
-                    </h1>
-                    <p class="fw-semibold text-gray-600 fs-2 mb-15">
-                        Kisah, refleksi, dan inspirasi dari perjalanan kami
-                        <span class="fw-bolder text-mydanger">menebar kebaikan</span>.
-                    </p>
-                    <div class="d-flex flex-column gap-10 mb-15">
-                        <div v-for="(blog, index) in blogs" :key="index">
-                            <Link :href="`/blogs/${blog.slug}`" class="d-flex flex-row gap-5 gap-sm-6 gap-md-7 text-start" id="blog-card">
-                                <div
-                                    class="overflow-hidden position-relative rounded-4 mw-125px mw-md-200px ratio ratio-4x3 order-3 order-md-0 flex-shrink-0">
-                                    <img :src="`/storage/${blog.image}`"
-                                        class="img-blog img-fluid object-fit-cover h-md-100 mt-9 mt-md-0" alt="" />
-                                </div>
-                                <div class="d-flex flex-column justify-content-between flex-grow-1">
-                                    <div class="flex-grow-1">
-                                        <p class="fw-bold text-myprimary fs-5 mb-1 text-uppercase"
-                                            style="letter-spacing: 0.06em;">{{ blog.category }}</p>
-                                        <p class="fw-bold text-dark fs-2 mb-2 text-truncate-2">{{ blog.title }}</p>
-                                        <p class="text-gray-600 fs-4 mb-0 text-truncate-2">{{ stripTags(blog.content) }}</p>
-                                    </div>
-                                    <p class="fw-semibold text-gray-500 fs-6 mb-0 mt-8 text-uppercase"
-                                        style="letter-spacing: 0.04em;">{{ formatDate(blog.created_at) }}</p>
-                                </div>
-                            </Link>
-                        </div>
-                    </div>
-                    <div class="text-center">
-                        <Link href="/blogs" class="btn-link-myprimary btn-link-icon fw-bold fs-4">
-                            Lihat semua blog 
-                            <i class="fw-normal ms-1 ri-arrow-right-s-line fs-3"></i>
+                    <div class="pdt-actions" data-hero-fade>
+                        <a href="#tentang" class="pdt-btn pdt-btn--primary pdt-btn--ondark">
+                            Kenali Yayasan
+                            <Icon :icon="iconArrow" aria-hidden="true" />
+                        </a>
+                        <Link href="/programs" class="pdt-link">
+                            Lihat program amal
+                            <Icon :icon="iconArrow" aria-hidden="true" />
                         </Link>
                     </div>
                 </div>
-            </section>
 
-            <!-- Testimonials Section -->
-            <section id="testimonials" class="mt-20 pt-20">
-                <div class="bg-myprimary pt-20 pt-md-0" v-if="testimonials.length > 0">
-                    <div class="container d-flex flex-row justify-content-center align-items-center ">
-                        <div class="row align-items-center">
-                            <div class="col-12 col-md-6 pt-20 pb-16 py-md-0">
-                                <h1 class="fw-bolder text-white lh-base fs-3x fs-md-3x mb-3 text-center text-md-start">
-                                    <span class="d-none d-md-inline">Jejak Kebaikan, <br>Suara dari Hati 🤍</span>
-                                    <span class="d-inline d-md-none">Jejak Kebaikan, Suara dari Hati 🤍</span>
-                                </h1>
-                                <p class="fw-medium text-white opacity-75 fs-2 mb-0 text-center text-md-start">
-                                    <span class="d-none d-md-inline">Dari tangan yang memberi <br>hingga yang
-                                        menerima.</span>
-                                    <span class="d-inline d-md-none">Dari tangan yang memberi hingga yang menerima.</span>
-                                </p>
-                            </div>
-                            <div class="testimonial-cards col-12 col-md-6 position-relative overflow-hidden h-700px">
-                                <div class="testimonial-scroll d-flex flex-column gap-5 gap-lg-10">
-                                    <div class="d-flex flex-column gap-8 text-start bg-white p-10 rounded-4"
-                                        v-for="(testimonial, index) in testimonials" :key="index">
-                                        <img src="/assets/media/elements/quotation_marks.png" class="w-45px"
-                                            alt="" />
-                                        <div class="d-flex flex-column justify-content-between flex-grow-1">
-                                            <p class="text-dark fs-4 mb-0 fw-semibold">{{ testimonial.testimonial }}</p>
-                                            <div class="d-flex flex-row gap-5 mt-5 align-items-center">
-                                                <img :src="`/storage/${testimonial.photo}`"
-                                                    class="object-fit-cover w-50px h-50px rounded-pill" alt="" />
-                                                <div>
-                                                    <p class="text-dark fs-4 fw-bolder mb-0">{{ testimonial.name }}</p>
-                                                    <p class="text-gray-600 fs-6 mb-0">{{ testimonial.title }}</p>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="d-flex flex-column gap-8 text-start bg-white p-10 rounded-4"
-                                        v-for="(testimonial, index) in testimonials" :key="index">
-                                        <img src="/assets/media/elements/quotation_marks.png" class="w-45px"
-                                            alt="" />
-                                        <div class="d-flex flex-column justify-content-between flex-grow-1">
-                                            <p class="text-dark fs-4 mb-0 fw-semibold">{{ testimonial.testimonial }}</p>
-                                            <div class="d-flex flex-row gap-5 mt-5 align-items-center">
-                                                <img :src="`/storage/${testimonial.photo}`"
-                                                    class="object-fit-cover w-50px h-50px rounded-pill" alt="" />
-                                                <div>
-                                                    <p class="text-dark fs-4 fw-bolder mb-0">{{ testimonial.name }}</p>
-                                                    <p class="text-gray-600 fs-6 mb-0">{{ testimonial.title }}</p>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+                <dl class="pdt-stats" data-hero-fade>
+                    <div class="pdt-stat">
+                        <dt>Berdiri sejak</dt>
+                        <dd>{{ profile.year }}</dd>
                     </div>
-                </div>
-            </section>
-
-            <!-- Donate Section -->
-            <section id="donate" class="pt-20">
-                <div class="container pt-20 d-flex flex-column justify-content-center align-items-center text-center">
-                    <h3 class="fw-bolder text-dark lh-base fs-3x fs-md-2x mb-3 mb-md-0">
-                        <span class="d-none d-md-inline">Jadi Bagian dari Kebaikan 👋</span>
-                        <span class="d-inline d-md-none">Jadi Bagian <br>dari Kebaikan 👋</span>
-                    </h3>
-                    <h1 class="donate-number fw-boldest text-myprimary mb-6 mb-md-2" data-kt-countup="true"
-                        data-kt-countup-duration="3" data-kt-countup-value="100000" data-kt-countup-suffix="+">
-                        0
-                    </h1>
-                    <p class="fw-semibold text-gray-600 fs-2 mb-0">
-                        Orang telah berkontribusi dalam <span class="fw-bolder text-myprimary">aksi kebaikan</span> ini
-                    </p>
-
-
-                    <div class="position-relative d-flex justify-content-center mt-15">
-                        <img src="/assets/media/elements/mockup-phone.png" class="w-75 w-sm-325px" alt="" />
-
-                        <!-- Bank Account Card -->
-                        <div
-                            class="bank-card mt-10 p-10 bg-gradient-myprimary text-start w-100 w-sm-400px position-absolute z-index-1">
-                            <div class="d-flex align-items-center gap-3 mb-10">
-                                <h1 class="fw-bolder text-white lh-base fs-4x fs-md-3x mb-0">
-                                    {{ profile.bank_name }}
-                                </h1>
-                                <p class="custom-flex-text text-white opacity-75 fs-8 mt-1 text-uppercase mb-0"
-                                    style="letter-spacing: 0.08em;" v-html="formattedBankName()"></p>
-                            </div>
-                            <div class="d-flex align-items-center gap-3">
-                                <h3 id="bank-number"
-                                    class="fw-bolder text-white opacity-100 lh-base fs-3x fs-md-2hx mb-0 text-truncate">
-                                    {{ profile.bank_number }}
-                                </h3>
-                                <i id="copy-icon" class="ri-file-copy-2-line text-white fs-1 cursor-pointer"></i>
-                            </div>
-                            <p class="text-white opacity-75 fs-4 mb-0">
-                                a.n {{ profile.bank_account }}
-                            </p>
-                        </div>
+                    <div class="pdt-stat">
+                        <dt>Anggota</dt>
+                        <dd :data-count="profile.members">{{ formatNumber(profile.members) }}</dd>
                     </div>
-                </div>
-            </section>
+                    <div class="pdt-stat">
+                        <dt>Kegiatan internal</dt>
+                        <dd :data-count="total_activities">{{ formatNumber(total_activities) }}</dd>
+                    </div>
+                    <div class="pdt-stat">
+                        <dt>Program amal</dt>
+                        <dd :data-count="total_programs">{{ formatNumber(total_programs) }}</dd>
+                    </div>
+                </dl>
+            </div>
+        </section>
 
-            <!-- Footer Section -->
-            <Footer :profile="profile" />
+        <!-- Hashtag marquee (decorative: the same hashtags are readable in the footer) -->
+        <div class="pdt-marquee" aria-hidden="true">
+            <div class="pdt-marquee__track">
+                <div v-for="copy in 4" :key="copy" class="pdt-marquee__group">
+                    <template v-for="tag in hashtags" :key="tag">
+                        <span>{{ tag }}</span>
+                        <Icon :icon="iconStar" />
+                    </template>
+                </div>
+            </div>
         </div>
-    </main>
+
+        <!-- About -->
+        <section id="tentang" class="pdt-section">
+            <div class="pdt-wrap">
+                <div class="pdt-about">
+                    <div>
+                        <p class="pdt-eyebrow">
+                            <Icon :icon="iconStar" aria-hidden="true" />
+                            Tentang Kami
+                        </p>
+                        <h2 class="pdt-big" data-reveal-words>
+                            <span class="pdt-thin">Wadah</span> kolaborasi <span class="pdt-thin">dan</span> <b>kontribusi nyata</b> <span class="pdt-thin">para pemimpin dari
+                                timur.</span>
+                        </h2>
+                    </div>
+                    <div class="pdt-about__body" data-reveal>
+                        <p>
+                            {{ profile.name }} didirikan oleh para lulusan program kepemimpinan yang memiliki
+                            visi besar untuk membangun Indonesia dari wilayah timur.
+                        </p>
+                        <p>
+                            Yayasan ini lahir dari keyakinan bahwa perubahan positif dimulai dari pemimpin yang
+                            hadir, peduli, dan bertindak. Potensi Indonesia Timur sangat besar dan perlu terus
+                            didorong melalui pendekatan yang berkelanjutan dan berdampak, lewat tiga pilar utama.
+                        </p>
+                    </div>
+                </div>
+
+                <ul class="pdt-pillars" data-reveal-group>
+                    <li v-for="(pillar, index) in pillars" :key="pillar.title" class="pdt-pillar">
+                        <div class="pdt-pillar__top">
+                            <span class="pdt-pillar__num">{{ pad(index + 1) }}</span>
+                            <span class="pdt-pillar__icon">
+                                <Icon :icon="pillar.icon" aria-hidden="true" />
+                            </span>
+                        </div>
+                        <h3>{{ pillar.title }}</h3>
+                        <p>{{ pillar.text }}</p>
+                    </li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Manifesto -->
+        <section class="pdt-manifesto" aria-labelledby="pdt-manifesto-title">
+            <div class="pdt-manifesto__glow"></div>
+            <canvas class="pdt-embers" data-embers="bottom" aria-hidden="true"></canvas>
+            <div class="pdt-wrap">
+                <p id="pdt-manifesto-title" class="pdt-eyebrow pdt-eyebrow--light">
+                    <Icon :icon="iconStar" aria-hidden="true" />
+                    Lebih dari organisasi
+                </p>
+                <p class="pdt-manifesto__text" data-scrub-words>
+                    {{ profile.name }} hadir bukan hanya sebagai organisasi, tetapi sebagai gerakan untuk
+                    menyalakan <mark>lilin harapan</mark> dan mewujudkan masa depan yang lebih baik dari timur
+                    Indonesia—untuk seluruh Indonesia.
+                </p>
+                <ul class="pdt-commit" data-reveal-group>
+                    <li v-for="commitment in commitments" :key="commitment">
+                        <Icon :icon="iconStar" aria-hidden="true" />
+                        {{ commitment }}
+                    </li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Activities -->
+        <section v-if="activities.length" id="kegiatan" class="pdt-section">
+            <div class="pdt-wrap">
+                <header class="pdt-section__head">
+                    <div>
+                        <p class="pdt-eyebrow">
+                            <Icon :icon="iconStar" aria-hidden="true" />
+                            Kegiatan Internal
+                        </p>
+                        <h2 class="pdt-h2" data-reveal-words><span class="pdt-thin">Bersama</span> menyatukan <b>langkah.</b></h2>
+                    </div>
+                    <div class="pdt-section__side" data-reveal>
+                        <p>
+                            Tempat jiwa-jiwa bertumbuh, berbagi ilmu dan semangat dalam harmoni kebersamaan.
+                        </p>
+                        <Link href="/activities" class="pdt-link">
+                            Lihat semua kegiatan
+                            <Icon :icon="iconArrow" aria-hidden="true" />
+                        </Link>
+                    </div>
+                </header>
+
+                <Link :href="`/activities/${featuredActivity.slug}`" class="pdt-feature">
+                    <div class="pdt-media">
+                        <img :src="`/storage/${featuredActivity.image}`" alt="" loading="lazy" decoding="async"
+                            @error="onImageError" />
+                        <span class="pdt-media__tag" aria-hidden="true">
+                            Lihat
+                            <Icon :icon="iconArrow" />
+                        </span>
+                    </div>
+                    <div class="pdt-feature__body" data-reveal>
+                        <span class="pdt-badge" :class="phaseClass(featuredActivity.phase)">
+                            {{ featuredActivity.phase }}
+                        </span>
+                        <h3>{{ featuredActivity.title }}</h3>
+                        <p class="pdt-clamp-4">{{ excerpt(featuredActivity.content) }}</p>
+                        <span class="pdt-link">
+                            Baca selengkapnya
+                            <Icon :icon="iconArrow" aria-hidden="true" />
+                        </span>
+                    </div>
+                </Link>
+
+                <ul v-if="moreActivities.length" class="pdt-grid" data-reveal-group>
+                    <li v-for="activity in moreActivities" :key="activity.id">
+                        <Link :href="`/activities/${activity.slug}`" class="pdt-card">
+                            <div class="pdt-media">
+                                <img :src="`/storage/${activity.image}`" alt="" loading="lazy" decoding="async"
+                                    @error="onImageError" />
+                                <span class="pdt-media__tag" aria-hidden="true">
+                                    Lihat
+                                    <Icon :icon="iconArrow" />
+                                </span>
+                            </div>
+                            <div class="pdt-card__body">
+                                <span class="pdt-badge" :class="phaseClass(activity.phase)">
+                                    {{ activity.phase }}
+                                </span>
+                                <h3 class="pdt-clamp-2">{{ activity.title }}</h3>
+                                <p class="pdt-clamp-2">{{ excerpt(activity.content) }}</p>
+                            </div>
+                        </Link>
+                    </li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Partners (only rendered when the foundation has registered partners) -->
+        <section v-if="partners.length" class="pdt-section pdt-section--flush-top" aria-label="Mitra">
+            <div class="pdt-wrap">
+                <div class="pdt-partners" data-reveal>
+                    <p>Dipercaya oleh mereka yang menyebar cahaya harapan.</p>
+                    <ul>
+                        <li v-for="partner in partners" :key="partner.id">
+                            <a :href="partner.link" target="_blank" rel="noopener">
+                                <img :src="`/storage/${partner.logo}`" :alt="partner.name" loading="lazy"
+                                    height="46" />
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Programs -->
+        <section v-if="programs.length" id="program" class="pdt-section pdt-section--soft">
+            <div class="pdt-wrap">
+                <header class="pdt-section__head">
+                    <div>
+                        <p class="pdt-eyebrow">
+                            <Icon :icon="iconStar" aria-hidden="true" />
+                            Program Amal
+                        </p>
+                        <h2 class="pdt-h2" data-reveal-words><span class="pdt-thin">Bersama</span> menebar <b>manfaat.</b></h2>
+                    </div>
+                    <div class="pdt-section__side" data-reveal>
+                        <p>Program dan kegiatan yang tumbuh dari hati, demi aksi nyata penuh arti.</p>
+                        <div class="pdt-rail-controls">
+                            <button type="button" class="pdt-rail-btn" :disabled="!rail.canPrev"
+                                aria-controls="pdt-program-rail" @click="scrollRail(-1)">
+                                <Icon :icon="iconArrowLeft" aria-hidden="true" />
+                                <span class="pdt-sr">Program sebelumnya</span>
+                            </button>
+                            <button type="button" class="pdt-rail-btn" :disabled="!rail.canNext"
+                                aria-controls="pdt-program-rail" @click="scrollRail(1)">
+                                <Icon :icon="iconArrow" aria-hidden="true" />
+                                <span class="pdt-sr">Program berikutnya</span>
+                            </button>
+                        </div>
+                    </div>
+                </header>
+            </div>
+
+            <ul id="pdt-program-rail" ref="railEl" class="pdt-rail" tabindex="0" aria-label="Daftar program amal"
+                data-reveal-group @scroll.passive="updateRail">
+                <li v-for="(program, index) in programs" :key="program.id">
+                    <Link :href="`/programs/${program.slug}`" class="pdt-card">
+                        <div class="pdt-media">
+                            <img :src="`/storage/${program.image}`" alt="" loading="lazy" decoding="async"
+                                @error="onImageError" />
+                            <span class="pdt-media__tag" aria-hidden="true">
+                                Lihat
+                                <Icon :icon="iconArrow" />
+                            </span>
+                        </div>
+                        <div class="pdt-card__body">
+                            <span class="pdt-card__meta">
+                                <span class="pdt-badge" :class="phaseClass(program.phase)">
+                                    {{ program.phase }}
+                                </span>
+                                <span class="pdt-card__index" aria-hidden="true">
+                                    {{ pad(index + 1) }} / {{ pad(programs.length) }}
+                                </span>
+                            </span>
+                            <h3 class="pdt-clamp-2">{{ program.title }}</h3>
+                            <p class="pdt-clamp-3">{{ excerpt(program.content) }}</p>
+                        </div>
+                    </Link>
+                </li>
+            </ul>
+
+            <div class="pdt-wrap" style="margin-top: clamp(32px, 4vw, 52px)">
+                <Link href="/programs" class="pdt-link" data-reveal>
+                    Lihat semua program amal
+                    <Icon :icon="iconArrow" aria-hidden="true" />
+                </Link>
+            </div>
+        </section>
+
+        <!-- Quote -->
+        <section class="pdt-section">
+            <div class="pdt-wrap pdt-quote">
+                <p class="pdt-eyebrow">
+                    <Icon :icon="iconStar" aria-hidden="true" />
+                    #PemimpinDariTimur
+                </p>
+                <blockquote data-reveal-words>
+                    <b>Pemimpin sejati</b> adalah <b class="is-red">cahaya</b> yang tak hanya menuntun, tapi juga
+                    <b>tangan yang merangkul</b>, mengangkat jiwa-jiwa bersama dalam <b class="is-red">satu
+                        langkah.</b>
+                </blockquote>
+            </div>
+        </section>
+
+        <!-- Stories -->
+        <section v-if="blogs.length" id="cerita" class="pdt-section pdt-section--flush-top">
+            <div class="pdt-wrap">
+                <header class="pdt-section__head">
+                    <div>
+                        <p class="pdt-eyebrow">
+                            <Icon :icon="iconStar" aria-hidden="true" />
+                            Cerita dari Timur
+                        </p>
+                        <h2 class="pdt-h2" data-reveal-words><span class="pdt-thin">Catatan</span> <b>kebaikan.</b></h2>
+                    </div>
+                    <div class="pdt-section__side" data-reveal>
+                        <p>Kisah, refleksi, dan inspirasi dari perjalanan kami menebar kebaikan.</p>
+                        <Link href="/blogs" class="pdt-link">
+                            Lihat semua cerita
+                            <Icon :icon="iconArrow" aria-hidden="true" />
+                        </Link>
+                    </div>
+                </header>
+
+                <ul class="pdt-stories" data-reveal-group>
+                    <li v-for="blog in blogs" :key="blog.id">
+                        <Link :href="`/blogs/${blog.slug}`" class="pdt-story">
+                            <span class="pdt-story__meta">
+                                <strong>{{ blog.category }}</strong>
+                                <time :datetime="blog.created_at">{{ formatDate(blog.created_at) }}</time>
+                            </span>
+                            <div>
+                                <h3>{{ blog.title }}</h3>
+                                <p class="pdt-clamp-2">{{ excerpt(blog.content) }}</p>
+                            </div>
+                            <div class="pdt-media">
+                                <img :src="`/storage/${blog.image}`" alt="" loading="lazy" decoding="async"
+                                    @error="onImageError" />
+                            </div>
+                        </Link>
+                    </li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Testimonials (only rendered when testimonials exist; photos come from the admin panel) -->
+        <section v-if="testimonials.length" id="testimoni" class="pdt-section pdt-section--soft">
+            <div class="pdt-wrap">
+                <header class="pdt-section__head">
+                    <div>
+                        <p class="pdt-eyebrow">
+                            <Icon :icon="iconStar" aria-hidden="true" />
+                            Testimoni
+                        </p>
+                        <h2 class="pdt-h2" data-reveal-words><span class="pdt-thin">Jejak kebaikan,</span> suara <b>dari hati.</b></h2>
+                    </div>
+                    <div class="pdt-section__side" data-reveal>
+                        <p>Dari tangan yang memberi hingga yang menerima.</p>
+                    </div>
+                </header>
+
+                <ul class="pdt-voices">
+                    <li v-for="testimonial in testimonials" :key="testimonial.id" class="pdt-voice">
+                        <blockquote>{{ testimonial.testimonial }}</blockquote>
+                        <footer>
+                            <img :src="`/storage/${testimonial.photo}`" :alt="`Foto ${testimonial.name}`"
+                                width="48" height="48" loading="lazy" />
+                            <div>
+                                <cite>{{ testimonial.name }}</cite>
+                                <small>{{ testimonial.title }}</small>
+                            </div>
+                        </footer>
+                    </li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Gallery: latest photos from the admin panel; the full archive lives on /galleries -->
+        <section v-if="galleries.length" id="galeri" class="pdt-section pdt-section--night">
+            <div class="pdt-wrap">
+                <header class="pdt-section__head">
+                    <div>
+                        <p class="pdt-eyebrow pdt-eyebrow--light">
+                            <Icon :icon="iconStar" aria-hidden="true" />
+                            Galeri
+                        </p>
+                        <h2 class="pdt-h2" data-reveal-words>
+                            <span class="pdt-thin">Jejak</span> langkah <b>bersama.</b>
+                        </h2>
+                    </div>
+                    <div class="pdt-section__side" data-reveal>
+                        <p>Potret kebersamaan dari setiap kegiatan dan program yang kami jalankan.</p>
+                        <Link href="/galleries" class="pdt-link">
+                            Lihat semua galeri
+                            <Icon :icon="iconArrow" aria-hidden="true" />
+                        </Link>
+                    </div>
+                </header>
+
+                <ul class="pdt-gallery" :class="{ 'pdt-gallery--mosaic': galleries.length >= 5 }">
+                    <li v-for="photo in galleries" :key="photo.id">
+                        <figure class="pdt-media">
+                            <img :src="`/storage/${photo.image}`" :alt="photo.description || 'Foto galeri'"
+                                loading="lazy" decoding="async" @error="onImageError" />
+                            <figcaption v-if="photo.description" class="pdt-media__tag" aria-hidden="true">
+                                <span class="pdt-clamp-2">{{ photo.description }}</span>
+                            </figcaption>
+                        </figure>
+                    </li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Donate -->
+        <section id="donasi" class="pdt-section"
+            :class="{ 'pdt-section--flush-top': blogs.length && !testimonials.length && !galleries.length }">
+            <div class="pdt-wrap">
+                <div class="pdt-give" data-reveal>
+                    <div class="pdt-give__glow"></div>
+                    <div>
+                        <p class="pdt-eyebrow pdt-eyebrow--light">
+                            <Icon :icon="iconStar" aria-hidden="true" />
+                            Dukung gerakan ini
+                        </p>
+                        <h2 class="pdt-h2"><span class="pdt-thin">Jadi bagian</span> dari <b>kebaikan.</b></h2>
+                        <p class="pdt-give__text">
+                            Setiap dukungan yang Anda berikan menjadi bagian dari perjalanan bersama membangun
+                            Indonesia dari timur.
+                        </p>
+                        <Link href="/programs" class="pdt-btn pdt-btn--light">
+                            Lihat program amal
+                            <Icon :icon="iconArrow" aria-hidden="true" />
+                        </Link>
+                    </div>
+
+                    <div v-if="profile.bank_number" class="pdt-account">
+                        <p class="pdt-account__label">
+                            Rekening donasi
+                            <Icon :icon="iconWallet" aria-hidden="true" />
+                        </p>
+                        <p class="pdt-account__bank">
+                            <strong>{{ profile.bank_name }}</strong>
+                            <template v-if="bankFullName"> · {{ bankFullName }}</template>
+                        </p>
+                        <p class="pdt-account__number">{{ profile.bank_number }}</p>
+                        <p class="pdt-account__owner">a.n. {{ profile.bank_account }}</p>
+                        <button type="button" class="pdt-btn pdt-btn--dark pdt-copy" @click="copyAccount">
+                            <Icon :icon="copyState === 'copied' ? iconCheck : iconCopy" aria-hidden="true" />
+                            {{ copyState === 'copied' ? 'Tersalin' : 'Salin nomor rekening' }}
+                        </button>
+                        <p class="pdt-account__status" role="status" aria-live="polite">{{ copyMessage }}</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </SiteLayout>
 </template>
 
-<script>
-    import Navbar from "../../../Components/Navbar/User.vue";
-    import Footer from "../../../Components/Footer.vue";
-    import { Head, Link } from '@inertiajs/vue3';
-    import VanillaTilt from "vanilla-tilt";
-    import { tns } from "tiny-slider";
-    import Swal from 'sweetalert2';
+<script setup>
+import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue';
+import { Head, Link } from '@inertiajs/vue3';
+// Interface icons: Solar (CC BY 4.0) via Iconify, bundled per icon — no runtime API calls.
+import { Icon } from '@iconify/vue';
+import iconArrow from '@iconify-icons/solar/arrow-right-linear';
+import iconArrowLeft from '@iconify-icons/solar/arrow-left-linear';
+import iconCopy from '@iconify-icons/solar/copy-linear';
+import iconCheck from '@iconify-icons/solar/check-circle-linear';
+import iconWallet from '@iconify-icons/solar/wallet-money-linear';
+import iconStar from '@iconify-icons/solar/star-bold';
+import iconSocial from '@iconify-icons/solar/hand-heart-linear';
+import iconFaith from '@iconify-icons/solar/moon-stars-linear';
+import iconCommunity from '@iconify-icons/solar/users-group-two-rounded-linear';
+import SiteLayout from '../../../Layouts/Site.vue';
+import { excerpt, formatDate, formatNumber, onImageError, pad, phaseClass } from '../../../lib/content';
 
-    export default {
-        components: {
-            Head,
-            Link,
-            Navbar,
-            Footer
-        },
+const props = defineProps({
+    profile: { type: Object, required: true },
+    total_activities: { type: Number, default: 0 },
+    activities: { type: Array, default: () => [] },
+    total_programs: { type: Number, default: 0 },
+    programs: { type: Array, default: () => [] },
+    blogs: { type: Array, default: () => [] },
+    galleries: { type: Array, default: () => [] },
+    partners: { type: Array, default: () => [] },
+    testimonials: { type: Array, default: () => [] },
+});
 
-        props: {
-            profile: Object,
-            total_activities: Number,
-            activities: Array,
-            total_programs: Number,
-            programs: Array,
-            blogs: Array,
-            partners: Array,
-            testimonials: Array,
-        },
+const pillars = [
+    {
+        title: 'Kegiatan Sosial',
+        text: 'Aksi berbagi dan kepedulian yang menjangkau masyarakat secara langsung.',
+        icon: iconSocial,
+    },
+    {
+        title: 'Keagamaan',
+        text: 'Dukungan bagi kegiatan ibadah dan pembangunan sarana keagamaan.',
+        icon: iconFaith,
+    },
+    {
+        title: 'Pemberdayaan Masyarakat',
+        text: 'Penguatan kapasitas lokal agar masyarakat tumbuh mandiri dan berdaya.',
+        icon: iconCommunity,
+    },
+];
 
-        mounted() {
-            const elements = document.querySelectorAll('.bg-gradient-myprimary');
-            VanillaTilt.init(elements, {
-                max: 4,
-                speed: 800,
-                glare: true,
-                "max-glare": 0.2,
-            });
+const commitments = [
+    'Menciptakan ruang-ruang perubahan',
+    'Memperkuat kapasitas lokal',
+    'Menumbuhkan semangat kepemimpinan yang melayani',
+];
 
-            this.initSlider('.activities-slider');
-            this.initSlider('.programs-slider');
+// The foundation's own hashtags; the first one comes from the profile tagline.
+const hashtags = computed(() => [
+    ...new Set([props.profile.tagline || '#DariTimurUntukIndonesia', '#PemimpinDariTimur', '#DariTimurBeriDampak']),
+]);
 
-            document.getElementById('copy-icon').addEventListener('click', this.copyToClipboard);
-        },
+// Sections that actually render; the header turns these menu items into in-page links.
+const sections = computed(() =>
+    [
+        'tentang',
+        props.activities.length && 'kegiatan',
+        props.programs.length && 'program',
+        props.blogs.length && 'cerita',
+        props.galleries.length && 'galeri',
+        'donasi',
+    ].filter(Boolean),
+);
 
-        methods: {
-            formatTagline(text) {
-                const parts = text.match(/[A-Z][a-z]+|#[A-Z][a-z]+/g);
-                if (!parts || parts.length < 2) return text;
+const featuredActivity = computed(() => props.activities[0]);
+const moreActivities = computed(() => props.activities.slice(1, 4));
 
-                const lastWord = parts.pop();
-                return parts.join('') + '<br>' + lastWord;
-            },
+const bankNames = {
+    BCA: 'Bank Central Asia',
+    BRI: 'Bank Rakyat Indonesia',
+    BNI: 'Bank Negara Indonesia',
+    BTN: 'Bank Tabungan Negara',
+    BSI: 'Bank Syariah Indonesia',
+};
+const bankFullName = computed(() => bankNames[props.profile.bank_name] || '');
 
-            initSlider(container) {
-                const element = document.querySelector(container);
-                if (!element) return;
+// --- Programs rail ---
+const railEl = ref(null);
+const rail = reactive({ canPrev: false, canNext: false });
 
-                tns({
-                    container: container,
-                    items: 1,
-                    mouseDrag: true,
-                    autoplay: true,
-                    autoplayTimeout: 3000,
-                    controls: false,
-                    autoplayButtonOutput: false,
-                    responsive: {
-                        768: {
-                            items: 2
-                        },
-                        1200: {
-                            items: 3
-                        }
-                    }
-                });
-            },
+function updateRail() {
+    const el = railEl.value;
+    if (!el) return;
+    rail.canPrev = el.scrollLeft > 4;
+    rail.canNext = el.scrollLeft + el.clientWidth < el.scrollWidth - 4;
+}
 
-            stripTags(html) {
-                const div = document.createElement("div");
-                div.innerHTML = html;
-                return div.textContent || div.innerText || "";
-            },
+function scrollRail(direction) {
+    const el = railEl.value;
+    if (!el) return;
+    const card = el.querySelector('li');
+    const step = card ? card.getBoundingClientRect().width + parseFloat(getComputedStyle(el).columnGap || 0) : el.clientWidth;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    el.scrollBy({ left: direction * step, behavior: reduce ? 'auto' : 'smooth' });
+}
 
-            formatDate(dateStr) {
-                const date = new Date(dateStr);
-                return new Intl.DateTimeFormat('id-ID', {
-                    day: 'numeric',
-                    month: 'long',
-                    year: 'numeric',
-                }).format(date);
-            },
+// --- Copy bank account number ---
+const copyState = ref('idle');
+const copyMessage = ref('');
+let copyTimer;
 
-            formattedBankName() {
-                const map = {
-                    BCA: 'Bank Central<br>Asia',
-                    BRI: 'Bank Rakyat<br>Indonesia',
-                    BNI: 'Bank Negara<br>Indonesia',
-                    BTN: 'Bank Tabungan<br>Negara',
-                    BSI: 'Bank Syariah<br>Indonesia',
-                    Mandiri: ' ',
-                };
+async function copyAccount() {
+    const number = String(props.profile.bank_number || '');
+    try {
+        await navigator.clipboard.writeText(number);
+        copyState.value = 'copied';
+        copyMessage.value = 'Nomor rekening berhasil disalin. Terima kasih atas dukungan Anda.';
+    } catch {
+        copyState.value = 'error';
+        copyMessage.value = 'Gagal menyalin otomatis. Silakan salin nomor rekening secara manual.';
+    }
+    clearTimeout(copyTimer);
+    copyTimer = setTimeout(() => {
+        copyState.value = 'idle';
+        copyMessage.value = '';
+    }, 4000);
+}
 
-                const name = this.profile.bank_name;
-                return map[name] || this.profile.bank_name;
-            },
+// --- Lifecycle (motion is started by the layout) ---
+onMounted(() => {
+    updateRail();
+    window.addEventListener('resize', updateRail);
+});
 
-            copyToClipboard() {
-                const bankNumber = document.getElementById('bank-number').innerText;
-
-                navigator.clipboard.writeText(bankNumber).then(() => {
-                    Swal.fire({
-                        icon: 'success',
-                        title: 'Nomor rekening berhasil disalin!',
-                        text: 'Setiap langkah kebaikan yang Anda berikan, menjadi bagian dari perjalanan bersama ✨',
-                        timer: 3000,
-                        timerProgressBar: true,
-                        showConfirmButton: false,
-                        customClass: {
-                            popup: 'swal-custom-icon',
-                        }
-                    });
-                }).catch(err => {
-                    Swal.fire({
-                        icon: 'error',
-                        title: 'Gagal Menyalin!',
-                        text: 'Silakan coba lagi.',
-                        timer: 2000,
-                        timerProgressBar: true,
-                        showConfirmButton: false,
-                        customClass: {
-                            popup: 'swal-custom-icon',
-                        }
-                    });
-                });
-            },
-        }
-    };
+onBeforeUnmount(() => {
+    window.removeEventListener('resize', updateRail);
+    clearTimeout(copyTimer);
+});
 </script>
-
-<style scoped>
-
-</style>

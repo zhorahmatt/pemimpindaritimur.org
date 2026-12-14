@@ -7,6 +7,7 @@ use App\Models\Profile;
 use App\Models\Activity;
 use App\Models\Program;
 use App\Models\Blog;
+use App\Models\Gallery;
 use App\Models\Partner;
 use App\Models\Testimonial;
 use Illuminate\Http\Request;
@@ -37,6 +38,8 @@ class HomeController extends Controller
             ->take(3)
             ->get();
 
+        $galleries = Gallery::latest()->take(5)->get(['id', 'image', 'description']);
+
         $partners = Partner::all();
 
         $testimonials = Testimonial::all();
@@ -48,6 +51,7 @@ class HomeController extends Controller
             'total_programs' => $total_programs,
             'programs' => $programs,
             'blogs' => $blogs,
+            'galleries' => $galleries,
             'partners' => $partners,
             'testimonials' => $testimonials,
         ]);
